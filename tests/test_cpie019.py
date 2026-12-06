@@ -129,7 +129,7 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
             "qualification_result": None,
             "timestamp": datetime(2026,1,1,tzinfo=timezone.utc),
         }
-        accepted_status = SimpleNamespace(bottom_line=True, timestamp=mock_status["timestamp"])
+        accepted_status = SimpleNamespace(intact=True, valid=True, trusted=True, timestamp=mock_status["timestamp"])
         with (
             patch("asn1crypto.x509.Certificate.load",return_value=object()),
             patch("pyhanko_certvalidator.ValidationContext") as context,
@@ -163,7 +163,7 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
             "qualification_result": None,
             "timestamp": datetime(2026,1,1,tzinfo=timezone.utc),
         }
-        rejected_status = SimpleNamespace(bottom_line=False, timestamp=mock_status["timestamp"])
+        rejected_status = SimpleNamespace(intact=False, valid=False, trusted=False, timestamp=mock_status["timestamp"])
         with (
             patch("asn1crypto.x509.Certificate.load",return_value=object()),
             patch("pyhanko_certvalidator.ValidationContext"),
