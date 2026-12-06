@@ -10,6 +10,17 @@ A verifier can lose its trusted checkpoint or have local state restored from an 
 
 Can a verifier detect restoration of its own old checkpoint by consulting an independently maintained quorum, without assuming its local storage is rollback-resistant?
 
+
+## Related work and standards
+
+The Update Framework (TUF) already specifies signed metadata version checks, threshold signatures and rejection of metadata older than the version a client currently trusts. It also addresses freeze attacks through metadata expiry. CPIE-012 is not a new invention of rollback detection; it explores a GILTS-specific external witness-floor quorum for the case where the verifier's own persisted floor may itself have been restored.
+
+NIST SP 800-193 frames platform resiliency around protection, detection and recovery. Its guidance is relevant to the hardware-backed direction, but the current SQLite prototype does not implement a hardware root of trust or platform monotonic counter.
+
+References:
+- The Update Framework Specification: https://theupdateframework.github.io/specification/latest/
+- NIST SP 800-193, Platform Firmware Resiliency Guidelines: https://csrc.nist.gov/pubs/sp/800/193/final
+
 ## Threat model
 
 The adversary may restore a verifier's local database to an earlier valid snapshot, replay old signed receipts, submit duplicate or unknown witness identities, or compromise fewer than the configured witness quorum. The prototype does not assume that SQLite itself is rollback-resistant. The witness quorum's independent custody and key protection are trust assumptions.
