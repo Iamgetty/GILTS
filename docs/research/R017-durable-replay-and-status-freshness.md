@@ -79,13 +79,13 @@ The existing in-memory `NonceRegistry` remains available and unchanged.
 ## 8. Experiment design
 
 Synthetic tests cover:
-1. consumption surviving registry-object recreation;
-2. two independent registry instances sharing state;
-3. verifier-scoped nonce uniqueness;
-4. rejection of expired requests;
-5. pruning of expired rows;
-6. concurrent consumption across registry instances;
-7. rejection of in-memory SQLite configuration.
+1. [x] consumption surviving registry-object recreation;
+2. [x] two independent registry instances sharing state;
+3. [x] verifier-scoped nonce uniqueness;
+4. [x] rejection of expired requests;
+5. [x] pruning of expired rows;
+6. [x] concurrent consumption across registry instances;
+7. [x] rejection of in-memory SQLite configuration.
 
 The initial test suite is committed to the GILTS research branch. Results must be taken from GitHub Actions after the current commit finishes; no local test result is claimed in this manuscript.
 
