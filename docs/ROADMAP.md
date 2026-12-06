@@ -1,7 +1,7 @@
 # GILTS Development Roadmap
 
 ## Phase 0 — Research baseline
-- [x] Independent project charter and research register R001–R009.
+- [x] Independent project charter and research register R001–R011.
 - [x] Initial architecture and threat model.
 - [x] R010 preliminary standards comparison.
 - [ ] Expand all papers with primary-source literature and formal citations.
@@ -13,8 +13,10 @@
 - [x] SHA-256 record digest and previous-record linkage.
 - [x] Tamper, broken-link and foreign-key tests.
 - [x] 10,000-transition test case and benchmark script.
-- [ ] Execute tests in CI and record actual result.
-- [ ] Add checkpoint freshness, stale-prefix and fork detection.
+- [x] Signed checkpoint with stale-prefix and same-size fork checks in a local guard.
+- [x] Require caller-verified extension before advancing a checkpoint.
+- [ ] Execute and record completed CI run after latest checkpoint changes.
+- [ ] Persist guard state securely and add multi-verifier witness comparison.
 - [ ] Add recovery and key rotation protocol.
 
 ## Phase 2 — Formal protocol
