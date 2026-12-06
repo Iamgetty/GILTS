@@ -98,7 +98,7 @@ CPIE-020 now accepts detached CPIE-021 witness attestations and explicit witness
 
 The verifier compares the witness-attested archive commitment to the locally recomputed CPIE-020 commitment. It also checks purpose context against the expected composite context. Optional witness evidence that cannot be verified yields `valid_with_optional_gaps`; a required failed quorum yields `witness_unconfirmed`.
 
-CPIE-021 v1 currently requires every counted witness to sign the same publisher-authenticated tree head. Same-size conflicting roots are reported as a fork; differing checkpoint sizes are not ordered without a consistency proof. CPIE-021 v1 is an attestation binding, not a Merkle inclusion proof: it does not prove that the archive commitment is a leaf in the publisher's tree.
+CPIE-021 v1 requires the same publisher-authenticated tree head when no CPIE-023 consistency-proof map is supplied. CPIE-023 optionally reconciles different sizes only when every smaller checkpoint is proven to be a prefix of the unique largest witnessed checkpoint. Same-size conflicting roots remain a hard fork. CPIE-021 v1 is an attestation binding, not a Merkle inclusion proof: it does not prove that the archive commitment is a leaf in the publisher's tree.
 
 The old CPIE-018 optional `witness_bundle` artifact is not used by the CPIE-020 core profile. Witness statements are detached inputs. The composite verifier does not accept a caller-provided witness-success boolean.
 
@@ -117,3 +117,12 @@ A synthetic end-to-end test now exercises the strict public CPIE-019 path rather
 The same test verifies the archived issuer attestation and historical key state, then a two-witness CPIE-021 quorum and CPIE-022 inclusion proof against the same publisher-signed checkpoint. Full repository CI passed **259 tests in 8.857 seconds** (run https://github.com/Iamgetty/GILTS/actions/runs/47710299449).
 
 The fixture's CA and keys are synthetic and generated for tests only. This does not establish public TSA accreditation, broad vendor interoperability, long-term archival renewal, real evidence truth or production readiness.
+
+
+## 15. CPIE-023 witness checkpoint reconciliation
+
+CPIE-020 accepts an optional mapping named witness_consistency_proofs, keyed by the exact old size/root and new size/root tuple. When this mapping is supplied, the verifier uses CPIE-023 to validate each individual witness statement and reconcile different checkpoint sizes. It does not treat a larger size as a winner by itself. Every smaller checkpoint must have a valid RFC 9162 consistency proof to the unique largest witnessed checkpoint. Same-size root conflicts, missing proofs and invalid proofs fail closed.
+
+CPIE-022 inclusion verification then checks the exact archive commitment against the reconciled target size/root. The full-chain test exercises one witness at tree size 2 and another at tree size 3, a valid consistency proof, a genuine RFC 3161 token with archived CRL and a CPIE-022 inclusion proof against the target checkpoint.
+
+Full repository CI passed 266 tests in 11.045 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47710631275).
