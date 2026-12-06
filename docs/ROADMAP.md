@@ -6,7 +6,7 @@
 - [x] R010 preliminary standards comparison.
 - [x] R012 CPIE-002 research and protocol drafts.
 - [x] R013 CPIE-003 recovery research and protocol drafts.
-- [x] R014 CPIE-004 partial evidence reconstruction research and protocol drafts.
+- [x] R014 CPIE-004 partial evidence reconstruction research and protocol drafts.\n- [x] R015 CPIE-005 privacy-preserving continuity research and protocol drafts.
 - [ ] Expand papers with primary-source literature and formal citations.
 - [ ] Complete jurisdiction-aware patent landscape.
 
@@ -19,7 +19,7 @@
 - [x] Witness attestations, distinct-witness quorum and observed fork reporting.
 - [x] CPIE-002 implementation CI passed.
 - [x] CPIE-003 threshold recovery implementation; 30 unit tests passed in GitHub Actions.
-- [x] CPIE-004 signed evidence fragments, category quorums, missing-evidence reporting, dissent and conflict detection; 42-test CI passed.
+- [x] CPIE-004 signed evidence fragments, category quorums, missing-evidence reporting, dissent and conflict detection; 42-test CI passed.\n- [x] CPIE-005 context-scoped references, salted claim commitments, selective openings and verifier-bound holder proofs; CI pending.
 - [ ] Persist guard, recovery epoch, issuer revocation and witness state securely.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [ ] Add authenticated witness gossip and split-view experiments.
@@ -44,7 +44,7 @@
 
 ## Phase 4 — Distributed reconstruction
 - [ ] Compare centralized, federated and distributed custody.
-- [ ] Evaluate threshold cryptography, secret sharing and zero-knowledge proofs.
+- [ ] Evaluate threshold cryptography, secret sharing and zero-knowledge proofs.\n- [ ] Compare CPIE-005 with SD-JWT (RFC 9901), OpenID Connect pairwise identifiers and W3C BBS proofs.
 - [ ] Define availability, deletion, correction and audit semantics.
 
 ## Release gate
