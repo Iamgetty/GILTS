@@ -7,6 +7,11 @@ from .distributed import (
     create_witness_attestation, verify_witness_quorum,
     find_checkpoint_conflicts,
 )
+from .recovery import (
+    RecoveryApproval, RecoveryCertificate, public_key_fingerprint,
+    create_recovery_approval, create_recovery_certificate,
+    verify_recovery_certificate,
+)
 
 __all__ = [
     "ContinuityChain", "TransitionRecord", "VerificationResult",
@@ -16,4 +21,7 @@ __all__ = [
     "create_rotation_proof", "verify_rotation_proof",
     "create_witness_attestation", "verify_witness_quorum",
     "find_checkpoint_conflicts",
+    "RecoveryApproval", "RecoveryCertificate", "public_key_fingerprint",
+    "create_recovery_approval", "create_recovery_certificate",
+    "verify_recovery_certificate",
 ]
