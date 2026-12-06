@@ -15,7 +15,7 @@
 - [x] 10,000-transition test case and benchmark script.
 - [x] Signed checkpoint with stale-prefix and same-size fork checks in a local guard.
 - [x] Require caller-verified extension before advancing a checkpoint.
-- [ ] Execute and record completed CI run after latest checkpoint changes.
+- [x] GitHub Actions test job passed after checkpoint additions (15 unit tests, including 10,000-transition verification).
 - [ ] Persist guard state securely and add multi-verifier witness comparison.
 - [ ] Add recovery and key rotation protocol.
 
