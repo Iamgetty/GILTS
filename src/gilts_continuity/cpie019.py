@@ -98,7 +98,7 @@ async def _validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byt
         stage = "timestamp-status construction"
         status = TimestampSignatureStatus(**status_kwargs)
         stage = "timestamp-status evaluation"
-        if not status.bottom_line:
+        if not (status.intact and status.valid and status.trusted):
             return TimestampValidation("timestamp_validation_failed", None, None, None,
                 "The TSA signature, certificate path, imprint or revocation policy was not accepted.")
         return TimestampValidation("timestamp_validated", status.timestamp,
