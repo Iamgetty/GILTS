@@ -19,25 +19,9 @@ class TimestampValidation:
 async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: bytes,
     trusted_roots_der: Iterable[bytes], validation_time: datetime,
     archived_crls: Iterable[bytes] = (), archived_ocsps: Iterable[bytes] = ()) -> TimestampValidation:
-    """Production profile: validate the token with mandatory revocation evidence."""
-    return await _validate_rfc3161_timestamp(
-        token_der=token_der, expected_imprint=expected_imprint,
-        trusted_roots_der=trusted_roots_der, validation_time=validation_time,
-        archived_crls=archived_crls, archived_ocsps=archived_ocsps,
-        _revinfo_policy_name="require",
-    )
-
-
-async def _validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: bytes,
-    trusted_roots_der: Iterable[bytes], validation_time: datetime,
-    archived_crls: Iterable[bytes] = (), archived_ocsps: Iterable[bytes] = (),
-    _revinfo_policy_name: str = "require") -> TimestampValidation:
     """Validate a CMS timestamp against explicit roots without network fetching.
 
-    The public production entry point always requires revocation information.
-    The private helper permits a no-revocation policy solely for isolated
-    cryptographic fixture tests; it is not an application-facing mode.
-    CPIE-019 currently permits SHA-256 only.
+    CPIE-019 requires revocation information and permits SHA-256 only.
     """
     if not isinstance(token_der, bytes) or not token_der:
         return TimestampValidation("malformed_token", None, None, None, "Token must be non-empty DER bytes.")
@@ -45,16 +29,13 @@ async def _validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byt
         return TimestampValidation("invalid_expected_imprint", None, None, None, "Expected imprint must be non-empty bytes.")
     if not isinstance(validation_time, datetime) or validation_time.tzinfo is None:
         return TimestampValidation("invalid_validation_time", None, None, None, "Validation time must be timezone-aware.")
-    if _revinfo_policy_name not in {"require", "no-revocation-test-only"}:
-        return TimestampValidation("invalid_validation_policy", None, None, None,
-            "Unsupported internal timestamp validation policy.")
     roots = tuple(trusted_roots_der)
     if not roots:
         return TimestampValidation("missing_trust_anchors", None, None, None, "Explicit TSA trust anchors are required.")
     try:
         from asn1crypto import cms, x509
         from pyhanko_certvalidator import ValidationContext
-        from pyhanko_certvalidator.policy_decl import CertRevTrustPolicy, REQUIRE_REVINFO, NO_REVOCATION
+        from pyhanko_certvalidator.policy_decl import CertRevTrustPolicy, REQUIRE_REVINFO
         from pyhanko.sign.validation.generic_cms import validate_tst_signed_data
         from pyhanko.sign.validation.status import TimestampSignatureStatus
     except ImportError:
@@ -84,7 +65,7 @@ async def _validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byt
         stage = "validation-context construction"
         context = ValidationContext(trust_roots=trust_roots, moment=validation_time,
             allow_fetching=False, crls=list(archived_crls), ocsps=list(archived_ocsps),
-            revinfo_policy=CertRevTrustPolicy(REQUIRE_REVINFO if _revinfo_policy_name == "require" else NO_REVOCATION))
+            revinfo_policy=CertRevTrustPolicy(REQUIRE_REVINFO))
 
         def expected_digest(hash_algorithm):
             requested = getattr(hash_algorithm, "native", hash_algorithm)
