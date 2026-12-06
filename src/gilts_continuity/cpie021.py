@@ -156,6 +156,7 @@ def verify_archive_witness_bundle(
                 or item.archive_commitment_sha256.lower() != expected_archive_commitment_sha256.lower()
                 or item.challenge != expected_challenge
                 or item.issued_at > now or item.expires_at <= now
+                or item.tree_head.timestamp > now
                 or not verify_signed_tree_head(
                     item.tree_head, trusted_publishers,
                     expected_identity_ref=expected_identity_ref,
@@ -183,9 +184,11 @@ def verify_archive_witness_bundle(
         )
 
     heads = {(x.tree_head.tree_size, x.tree_head.root_digest.lower()) for x in valid.values()}
-    sizes = {size for size, _ in heads}
-    roots = {root for _, root in heads}
-    if len(sizes) == 1 and len(roots) > 1:
+    roots_by_size: dict[int, set[str]] = {}
+    for size, root in heads:
+        roots_by_size.setdefault(size, set()).add(root)
+    sizes = set(roots_by_size)
+    if any(len(roots) > 1 for roots in roots_by_size.values()):
         return WitnessBundleDecision(
             False, "authenticated_checkpoint_fork", expected_archive_commitment_sha256,
             None, None, tuple(sorted(valid)), tuple(sorted(rejected)),
