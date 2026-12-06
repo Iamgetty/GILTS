@@ -10,7 +10,7 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         if content_type == "tst_info":
             payload = tsp.TSTInfo({"version":"v1","policy":"1.2.3","message_imprint":{"hash_algorithm":{"algorithm":"sha256"},"hashed_message":b"x"*32},"serial_number":7,"gen_time":"20261206120000Z"})
         else:
-            payload = core.OctetString(b"synthetic")
+            payload = core.ParsableOctetString(b"synthetic")
         encap = cms.EncapsulatedContentInfo({"content_type": content_type, "content": payload})
         sd = cms.SignedData({"version":"v3","digest_algorithms":[],"encap_content_info":encap,
             "certificates":None,"crls":None,"signer_infos":[]})
@@ -64,7 +64,7 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(context.call_args.kwargs["allow_fetching"])
         self.assertIsNotNone(context.call_args.kwargs["revinfo_policy"])
         validator.assert_awaited_once()
-        digest_provider = validator.await_args.args[2]
+        digest_provider = validator.await_args.kwargs["expected_tst_imprint"]
         self.assertTrue(callable(digest_provider))
         self.assertEqual(digest_provider("sha256"),b"z"*32)
         status_factory.assert_called_once_with(**mock_status)
