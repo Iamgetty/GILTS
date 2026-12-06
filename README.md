@@ -8,7 +8,7 @@ GILTS is an independent research and software project investigating privacy-pres
 
 ## Start here
 - [Project charter](docs/PROJECT_CHARTER.md)
-- [Research register R001–R014](docs/RESEARCH_REGISTER.md)
+- [Research register R001–R031](docs/RESEARCH_REGISTER.md)
 - [Proposed architecture](docs/ARCHITECTURE.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Roadmap](docs/ROADMAP.md)
