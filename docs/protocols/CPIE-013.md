@@ -1,6 +1,6 @@
 # CPIE-013 — Authenticated Witness Gossip and Split-View Reconciliation
 
-**Status:** v0.1 synthetic research prototype; CI result pending.
+**Status:** v0.1 synthetic research prototype; full repository CI passed 154 tests in 12.161 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47693362301).
 
 ## Message
 
