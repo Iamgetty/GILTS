@@ -6,7 +6,8 @@
 - [x] R010 preliminary standards comparison.
 - [x] R012 CPIE-002 research and protocol drafts.
 - [x] R013 CPIE-003 recovery research and protocol drafts.
-- [x] R014 CPIE-004 partial evidence reconstruction research and protocol drafts.\n- [x] R015 CPIE-005 privacy-preserving continuity research and protocol drafts.
+- [x] R014 CPIE-004 partial evidence reconstruction research and protocol drafts.
+- [x] R015 CPIE-005 privacy-preserving continuity research and protocol drafts.
 - [x] R016 CPIE-006 zero-knowledge predicate research and protocol draft.
 - [ ] Expand papers with primary-source literature and formal citations.
 - [ ] Complete jurisdiction-aware patent landscape.
@@ -20,8 +21,9 @@
 - [x] Witness attestations, distinct-witness quorum and observed fork reporting.
 - [x] CPIE-002 implementation CI passed.
 - [x] CPIE-003 threshold recovery implementation; 30 unit tests passed in GitHub Actions.
-- [x] CPIE-004 signed evidence fragments, category quorums, missing-evidence reporting, dissent and conflict detection; 42-test CI passed.\n- [x] CPIE-005 context-scoped references, salted claim commitments, selective openings and verifier-bound holder proofs; 57-test CI passed.
-- [x] CPIE-006 backend-neutral predicate request contract and validation tests; no ZK proof backend integrated.
+- [x] CPIE-004 signed evidence fragments, category quorums, missing-evidence reporting, dissent and conflict detection; 42-test CI passed.
+- [x] CPIE-005 context-scoped references, salted claim commitments, selective openings and verifier-bound holder proofs; 57-test CI passed.
+- [x] CPIE-006 backend-neutral predicate request contract plus synthetic AnonCreds v1 predicate proof generation, verification, false-predicate rejection and verifier-context challenge binding; CI passed 73 tests.
 - [ ] Persist guard, recovery epoch, issuer revocation and witness state securely.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [ ] Add authenticated witness gossip and split-view experiments.
@@ -47,7 +49,9 @@
 ## Phase 4 — Distributed reconstruction
 - [ ] Compare centralized, federated and distributed custody.
 - [ ] Evaluate threshold cryptography, secret sharing and zero-knowledge proofs.
-- [ ] Integrate and evaluate a reviewed predicate-proof backend (AnonCreds candidate).\n- [ ] Compare CPIE-005 with SD-JWT (RFC 9901), OpenID Connect pairwise identifiers and W3C BBS proofs.
+- [x] Integrate and evaluate AnonCreds v1 in a synthetic research experiment; production suitability and supply-chain review remain open.
+- [ ] Compare CPIE-005 with SD-JWT (RFC 9901), OpenID Connect pairwise identifiers and W3C BBS proofs.
+- [ ] Evaluate alternative predicate-proof backends and AnonCreds v2 maturity.
 - [ ] Define availability, deletion, correction and audit semantics.
 
 ## Release gate
