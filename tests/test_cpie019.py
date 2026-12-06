@@ -19,6 +19,7 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         key, cert = directory / "tsa.key", directory / "tsa.crt"
         data, query = directory / "archive.bin", directory / "request.tsq"
         response, config = directory / "response.tsr", directory / "tsa.cnf"
+        cert_der = directory / "tsa.der"
         (directory / "serial").write_text("01\n", encoding="ascii")
         data.write_bytes(payload)
         subprocess.run([
@@ -43,8 +44,10 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         subprocess.run([openssl, "ts", "-reply", "-queryfile", str(query),
                         "-config", str(config), "-out", str(response)],
                        check=True, capture_output=True)
+        subprocess.run([openssl, "x509", "-in", str(cert), "-outform", "DER",
+                        "-out", str(cert_der)], check=True, capture_output=True)
         token = tsp.TimeStampResp.load(response.read_bytes())["time_stamp_token"]
-        return token.dump(), cert.read_bytes()
+        return token.dump(), cert_der.read_bytes()
 
     async def test_genuine_openssl_timestamp_token_crypto_validation(self):
         with tempfile.TemporaryDirectory() as temp:
