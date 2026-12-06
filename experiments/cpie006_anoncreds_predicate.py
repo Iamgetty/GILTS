@@ -103,7 +103,6 @@ def run_synthetic_age_predicate(
                     "name": "age_years",
                     "p_type": ">=",
                     "p_value": threshold,
-                    "restrictions": {"issuer_id": issuer_id},
                 }
             },
         }
