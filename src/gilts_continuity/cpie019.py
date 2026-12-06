@@ -3,6 +3,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Iterable
 
+
+SUPPORTED_IMPRINTS = {"sha256": 32}
+
+
 @dataclass(frozen=True)
 class TimestampValidation:
     status: str
@@ -11,10 +15,15 @@ class TimestampValidation:
     tsa_policy_oid: str | None
     detail: str
 
+
 async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: bytes,
     trusted_roots_der: Iterable[bytes], validation_time: datetime,
     archived_crls: Iterable[bytes] = (), archived_ocsps: Iterable[bytes] = ()) -> TimestampValidation:
-    """Validate a CMS timestamp against explicit roots without network fetching."""
+    """Validate a CMS timestamp against explicit roots without network fetching.
+
+    CPIE-019 currently permits SHA-256 only. The digest algorithm is read from
+    TSTInfo and checked before delegating cryptographic validation to pyHanko.
+    """
     if not isinstance(token_der, bytes) or not token_der:
         return TimestampValidation("malformed_token", None, None, None, "Token must be non-empty DER bytes.")
     if not isinstance(expected_imprint, bytes) or not expected_imprint:
@@ -40,26 +49,43 @@ async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byte
         sd = ci["content"]
         if sd["encap_content_info"]["content_type"].native != "tst_info":
             return TimestampValidation("wrong_econtent_type", None, None, None, "CMS eContent must be id-ct-TSTInfo.")
+        stage = "TSTInfo parsing"
+        tst = sd["encap_content_info"]["content"].parsed
+        imprint = tst["message_imprint"]
+        algorithm = imprint["hash_algorithm"]["algorithm"].native
+        if algorithm not in SUPPORTED_IMPRINTS:
+            return TimestampValidation("unsupported_imprint_algorithm", None, None, None,
+                "Only SHA-256 message imprints are accepted by this CPIE-019 profile.")
+        expected_length = SUPPORTED_IMPRINTS[algorithm]
+        token_imprint = imprint["hashed_message"].native
+        if len(expected_imprint) != expected_length or len(token_imprint) != expected_length:
+            return TimestampValidation("invalid_imprint_length", None, None, None,
+                "The expected and token message imprints must match the SHA-256 digest length.")
         stage = "trust-anchor parsing"
         trust_roots = [x509.Certificate.load(cert) for cert in roots]
         stage = "validation-context construction"
         context = ValidationContext(trust_roots=trust_roots, moment=validation_time,
             allow_fetching=False, crls=list(archived_crls), ocsps=list(archived_ocsps),
             revinfo_policy=CertRevTrustPolicy(REQUIRE_REVINFO))
+
+        def expected_digest(hash_algorithm):
+            requested = getattr(hash_algorithm, "native", hash_algorithm)
+            if requested != algorithm:
+                raise ValueError("pyHanko requested an unsupported or inconsistent imprint algorithm")
+            return expected_imprint
+
         stage = "pyHanko timestamp verification"
         status_kwargs = await validate_tst_signed_data(
-            sd, context, expected_tst_imprint=lambda _hash_algorithm: expected_imprint)
+            sd, context, expected_tst_imprint=expected_digest)
         stage = "timestamp-status construction"
         status = TimestampSignatureStatus(**status_kwargs)
         stage = "timestamp-status evaluation"
         if not status.bottom_line:
             return TimestampValidation("timestamp_validation_failed", None, None, None,
                 "The TSA signature, certificate path, imprint or revocation policy was not accepted.")
-        stage = "TSTInfo extraction"
-        tst = sd["encap_content_info"]["content"].parsed
         return TimestampValidation("timestamp_validated", status.timestamp,
             int(tst["serial_number"].native), tst["policy"].native,
-            "Delegated CMS signature, TSA path, imprint and supplied revocation checks passed.")
+            "Delegated CMS signature, TSA path, SHA-256 imprint and supplied revocation checks passed.")
     except Exception as exc:
         return TimestampValidation("timestamp_validation_failed", None, None, None,
             f"Token validation failed during {stage} ({type(exc).__name__}).")
