@@ -27,6 +27,10 @@ class CPIE017Tests(unittest.TestCase):
     def test_unknown_compromise_time(self):
         active=self.event(1,"active",0); unknown=self.event(2,"compromise_time_unknown",None,active.event_id,recorded=60)
         self.assertEqual(self.assess([active,unknown],50).status,"compromise_time_ambiguous")
+    def test_unknown_compromise_time_is_ambiguous_even_if_reported_before_signature(self):
+        active=self.event(1,"active",0)
+        unknown=self.event(2,"compromise_time_unknown",None,active.event_id,recorded=20)
+        self.assertEqual(self.assess([active,unknown],50).status,"compromise_time_ambiguous")
     def test_tampered_event(self):
         active=self.event(1,"active",0); altered=replace(active,status="retired")
         self.assertEqual(self.assess([altered]).status,"tampered_or_incomplete_history")
