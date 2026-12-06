@@ -128,7 +128,7 @@ The repository's GitHub Actions run for the first native integration reported **
 - a false predicate (`age_years >= 18` for a synthetic age of 16) cannot be presented;
 - reusing the presentation against a request bound to a different verifier context does not verify.
 
-These tests are synthetic and run issuer, holder and verifier roles in one process. They are not a distributed deployment, an independent audit or a formal security proof. The latest challenge-binding refinement is being re-run in CI; its result must be recorded separately before treating the newest commit as validated.
+These tests are synthetic and run issuer, holder and verifier roles in one process. They are not a distributed deployment, an independent audit or a formal security proof. The challenge-binding refinement also passed GitHub Actions run 47648174721 against code commit a6d0f56c88bcc6cfdadf3c21de0a901f7680c6ff (73 tests total). Subsequent changes to the research register and roadmap were documentation-only.
 
 ## 11. Limitations and open questions
 
