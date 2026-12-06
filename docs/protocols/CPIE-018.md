@@ -12,8 +12,8 @@ Preserve evidence and trust artifacts so a verifier need not contact the origina
 - key_status_history: historical issuer-key status material
 
 ## Optional artifacts
-- timestamp_token: for example, RFC 3161 token over evidence/signature commitment
-- witness_bundle: checkpoint heads, inclusion/consistency proofs and witness receipts
+- timestamp_token: legacy optional CPIE-018 role; CPIE-020 core profile prohibits embedding it
+- witness_bundle: legacy optional CPIE-018 role; CPIE-020 core profile prohibits embedding it
 
 ## Signed manifest
 Version 1 binds protocol ID, archive ID, evidence ID, policy ID, assembly time, sorted artifact-role/SHA-256 pairs and archive signer key ID. Ed25519 signs a canonical JSON transcript.
@@ -26,6 +26,12 @@ Version 1 binds protocol ID, archive ID, evidence ID, policy ID, assembly time, 
 5. Reject duplicate or unknown roles.
 6. Recompute each artifact digest and compare to the signed manifest.
 7. Return explicit package-integrity status.
+
+## CPIE-020 core archive commitment
+
+    compute_core_archive_commitment(archive, trusted_archive_keys) -> bytes
+
+The helper first requires archive_integrity_verified, then requires exactly the three mandatory roles and no optional attachments. It returns SHA-256 over the versioned CPIE-020 domain separator, canonical CPIE-018 manifest transcript and exact archive signature bytes. The timestamp token and witness material are detached and must be independently bound to this commitment. This avoids a circular dependency between timestamp token, manifest digest and archive signature.
 
 ## Outcomes
 archive_integrity_verified; unsupported_archive_format; untrusted_archive_signer; invalid_archive_signature; missing_required_artifacts; artifact_integrity_failure.
