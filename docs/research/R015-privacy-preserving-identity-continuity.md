@@ -49,7 +49,7 @@ This prototype is deliberately a salted-commitment design. It is not a full SD-J
 Use synthetic issuer and holder Ed25519 keys, fabricated attributes, independent random salts and verifier challenges. Test selective release, multiple disclosures, missing required claims, wrong audience, wrong nonce, expiry, unknown issuer, tampered value, altered holder proof, wrong holder key and pairwise-reference separation.
 
 ## Results
-The implementation adds 15 unit tests. GitHub Actions validation is pending. No performance or privacy field trial is claimed.
+The implementation adds 15 unit tests. GitHub Actions completed successfully: 57 total repository tests passed, including all 15 CPIE-005 cases. This is software test evidence, not an independent cryptographic audit. No performance or privacy field trial is claimed.
 
 ## Security and privacy analysis
 - Low-entropy values are vulnerable to guessing if salts are exposed; random salts make precomputation harder but do not make the claim value secret after disclosure.
