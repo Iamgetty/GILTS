@@ -59,6 +59,7 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
                 archived_crls=[b"crl"], archived_ocsps=[b"ocsp"])
         self.assertEqual(r.status,"timestamp_validated",r.detail)
         self.assertEqual(r.tsa_serial_number,7)
+        self.assertEqual(r.tsa_policy_oid,"1.2.3")
         context.assert_called_once()
         self.assertFalse(context.call_args.kwargs["allow_fetching"])
         self.assertIsNotNone(context.call_args.kwargs["revinfo_policy"])
