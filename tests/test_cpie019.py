@@ -37,7 +37,15 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.status,"wrong_econtent_type")
 
     async def test_delegates_with_fetching_disabled_and_explicit_roots(self):
-        mock_status = type("Status",(),{"timestamp":datetime(2026,1,1,tzinfo=timezone.utc),"bottom_line":True})()
+        mock_status = {
+            "intact": True, "valid": True, "trust_problem_indic": None,
+            "signing_cert": object(), "pkcs7_signature_mechanism": "sha256_rsa",
+            "md_algorithm": "sha256", "validation_path": object(),
+            "revocation_details": None, "error_time_horizon": None,
+            "validation_time": datetime(2026,1,2,tzinfo=timezone.utc),
+            "qualification_result": None,
+            "timestamp": datetime(2026,1,1,tzinfo=timezone.utc),
+        }
         with (
             patch("asn1crypto.x509.Certificate.load",return_value=object()),
             patch("pyhanko_certvalidator.ValidationContext") as context,
@@ -46,18 +54,26 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
             r = await validate_rfc3161_timestamp(token_der=self.token(), expected_imprint=b"z"*32,
                 trusted_roots_der=[b"synthetic-root"], validation_time=datetime(2026,1,2,tzinfo=timezone.utc),
                 archived_crls=[b"crl"], archived_ocsps=[b"ocsp"])
-        self.assertEqual(r.status,"timestamp_validated")
+        self.assertEqual(r.status,"timestamp_validated",r.detail)
         self.assertEqual(r.tsa_serial_number,7)
         context.assert_called_once()
         self.assertFalse(context.call_args.kwargs["allow_fetching"])
         self.assertIsNotNone(context.call_args.kwargs["revinfo_policy"])
         validator.assert_awaited_once()
-        digest_provider = validator.await_args.kwargs["expected_tst_imprint"]
+        digest_provider = validator.await_args.args[2]
         self.assertTrue(callable(digest_provider))
         self.assertEqual(digest_provider("sha256"),b"z"*32)
 
     async def test_rejects_unaccepted_validator_status(self):
-        mock_status = type("Status",(),{"timestamp":datetime(2026,1,1,tzinfo=timezone.utc),"bottom_line":False})()
+        mock_status = {
+            "intact": False, "valid": False, "trust_problem_indic": None,
+            "signing_cert": object(), "pkcs7_signature_mechanism": "sha256_rsa",
+            "md_algorithm": "sha256", "validation_path": None,
+            "revocation_details": None, "error_time_horizon": None,
+            "validation_time": datetime(2026,1,2,tzinfo=timezone.utc),
+            "qualification_result": None,
+            "timestamp": datetime(2026,1,1,tzinfo=timezone.utc),
+        }
         with (
             patch("asn1crypto.x509.Certificate.load",return_value=object()),
             patch("pyhanko_certvalidator.ValidationContext"),
