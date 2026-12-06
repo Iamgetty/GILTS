@@ -27,7 +27,7 @@ Witnesses must be operationally and administratively independent for quorum to p
 
 For identity I and proposed checkpoint C=(n,h), with verifier's previous trusted checkpoint P=(p,g):
 
-1. Examine all observed attestations for I. If two distinct head digests are observed for the same size, return split_view_detected; do not silently select one.
+1. Verify observed signatures against configured witness keys first. If valid configured witnesses attest to two distinct head digests for the same size, return split_view_detected; unauthenticated or unknown-key statements must not trigger a split-view decision.
 2. Verify signatures from distinct configured witness IDs over the exact tuple (I,n,h).
 3. Require at least q valid distinct witnesses.
 4. If n < p, reject stale_checkpoint.
