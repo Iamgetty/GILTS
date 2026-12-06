@@ -16,6 +16,7 @@ from .cpie017 import KeyStatusEvent, verify_key_status_history
 from .cpie018 import EvidenceArchive, compute_core_archive_commitment, verify_evidence_archive
 from .cpie019 import validate_rfc3161_timestamp
 from .evidence import EvidenceAttestation, TrustedEvidenceIssuer, verify_evidence_attestation
+from .cpie021 import ArchiveWitnessAttestation, verify_archive_witness_bundle
 
 
 _ATTESTATION_FIELDS = {
@@ -35,7 +36,7 @@ class CompositePolicy:
     require_timestamp: bool = True
     require_witness: bool = False
     required_evidence_types: tuple[str, ...] = ("biological_lab",)
-    accepted_tsa_root_ids: tuple[str, ...] = ()
+    required_witness_quorum: int = 2
 
     def __post_init__(self):
         if not isinstance(self.policy_id, str) or not self.policy_id.strip():
@@ -48,6 +49,8 @@ class CompositePolicy:
             raise ValueError("required_evidence_types must be unique")
         if len(self.required_evidence_types) != 1:
             raise ValueError("version 1 supports exactly one archived issuer attestation; multi-attestation aggregation is not implemented")
+        if isinstance(self.required_witness_quorum, bool) or not isinstance(self.required_witness_quorum, int) or self.required_witness_quorum < 1:
+            raise ValueError("required_witness_quorum must be a positive integer")
 
 
 @dataclass(frozen=True)
@@ -161,6 +164,12 @@ async def validate_composite_evidence(
     registry_keys: Mapping[str, bytes],
     expected_linkage_ref: str,
     expected_context: str,
+    witness_attestations: Sequence[ArchiveWitnessAttestation] = (),
+    trusted_witnesses: Mapping[str, bytes] | None = None,
+    trusted_publishers: Mapping[str, bytes] | None = None,
+    witness_identity_ref: str | None = None,
+    witness_challenge: str | None = None,
+    witness_now: int | None = None,
 ) -> CompositeValidationReport:
     """Validate core archive, detached timestamp, issuer claim and historical key state.
 
@@ -274,18 +283,38 @@ async def validate_composite_evidence(
         return _report(policy, archive, commitment, aggregate, components, signing_time,
             "Issuer key was not established as valid at the trusted signing time.")
 
-    witness_artifact = next((x for x in archive.artifacts if x.role == "witness_bundle"), None)
-    if policy.require_witness:
+    witness_inputs_present = bool(witness_attestations)
+    witness_configured = (
+        trusted_witnesses is not None and trusted_publishers is not None
+        and witness_identity_ref is not None and witness_challenge is not None
+        and witness_now is not None
+    )
+    if policy.require_witness and (not witness_inputs_present or not witness_configured):
         components.append(ComponentResult("witness", "witness_unconfirmed",
-            "Policy requires witness verification, but CPIE-020 has no integrated cryptographic witness-bundle verifier yet."))
+            "Required detached witness attestations, trust registries, identity scope, challenge and verification time are all mandatory."))
         return _report(policy, archive, commitment, "witness_unconfirmed", components, signing_time,
-            "All implemented mandatory checks passed, but required witness evidence remains unverified.")
-    if witness_artifact is not None:
-        components.append(ComponentResult("witness", "unverified_attachment",
-            "A witness attachment exists but is not treated as verified by this release."))
-        return _report(policy, archive, commitment, "valid_with_optional_gaps", components, signing_time,
-            "Core checks passed; optional witness attachment is preserved but not validated.")
-    components.append(ComponentResult("witness", "not_required", "No witness proof is required by this policy."))
+            "Core checks passed, but the required witness inputs were absent.")
+    if witness_inputs_present:
+        if not witness_configured:
+            components.append(ComponentResult("witness", "unverified_inputs",
+                "Witness attestations were supplied without the complete trust and freshness context."))
+            return _report(policy, archive, commitment, "valid_with_optional_gaps", components, signing_time,
+                "Core checks passed; optional witness inputs could not be evaluated.")
+        decision = verify_archive_witness_bundle(
+            witness_attestations, trusted_witnesses, trusted_publishers,
+            expected_identity_ref=witness_identity_ref,
+            expected_purpose_context=expected_context,
+            expected_archive_commitment_sha256=commitment.hex(),
+            expected_challenge=witness_challenge, now=witness_now,
+            required_quorum=policy.required_witness_quorum,
+        )
+        components.append(ComponentResult("witness", decision.status, decision.explanation))
+        if not decision.accepted:
+            aggregate = "witness_unconfirmed" if policy.require_witness else "valid_with_optional_gaps"
+            return _report(policy, archive, commitment, aggregate, components, signing_time,
+                "Witness evidence did not establish the required matching checkpoint quorum.")
+    else:
+        components.append(ComponentResult("witness", "not_required", "No witness proof is required by this policy."))
     return _report(policy, archive, commitment, "valid",
         components, signing_time,
-        "Archive, timestamp, issuer attestation and historical issuer-key status passed. This does not prove the underlying observation is true.")
+        "Archive, timestamp, issuer attestation, historical issuer-key status and all policy-required witness checks passed. This does not prove the underlying observation is true.")
