@@ -19,7 +19,9 @@ This register is the canonical index. Conversation-derived drafts are not peer-r
 | R013 | Identity Recovery Without the Original Private Key | CPIE-003 draft; synthetic threshold-recovery primitives; 30-test CI passed |
 | R014 | Reconstruction from Partial Authenticated Evidence | CPIE-004 draft; synthetic evidence-reconstruction engine; 42-test CI passed |
 | R015 | Privacy-Preserving Identity Continuity and Selective Disclosure | CPIE-005 draft; selective-claim and contextual-reference prototype; 57-test CI passed |
-| R016 | Zero-Knowledge Predicate Proofs for Privacy-Preserving Identity | Research draft; synthetic AnonCreds v1 predicate proof integration; 80-test CI milestone; production review pending |\n| R017 | Durable Replay Prevention and Credential Status Freshness | Early research/protocol draft; SQLite persistence prototype added; CI validation pending; rollback resistance and revocation integration not implemented |
+| R016 | Zero-Knowledge Predicate Proofs for Privacy-Preserving Identity | Research draft; synthetic AnonCreds v1 predicate proof integration; 80-test CI milestone; production review pending |
+| R017 | Durable Replay Prevention and Credential Status Freshness | Research/protocol draft; SQLite persistence prototype; 88-test CI milestone; rollback resistance and revocation integration not implemented |
+| R018 | Independent Trust Anchoring and Rollback Detection | CPIE-008 protocol and witnessed-checkpoint prototype; synthetic validation pending; no consensus or rollback-resistant verifier storage |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
