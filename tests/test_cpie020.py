@@ -260,7 +260,7 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report.aggregate_status, "valid", [(item.name, item.status, item.detail) for item in report.components])
         statuses = {item.name: item.status for item in report.components}
         self.assertEqual(statuses["timestamp"], "timestamp_validated")
-        self.assertEqual(statuses["witness"], "witness_quorum_verified")
+        self.assertEqual(statuses["witness"], "witness_quorum_reconciled")
         self.assertEqual(statuses["archive_inclusion"], "archive_inclusion_verified")
         self.assertEqual(statuses["issuer_key_history"], "historical_key_valid_source_available")
 
