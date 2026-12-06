@@ -27,7 +27,7 @@ This register is the canonical index. Conversation-derived drafts are not peer-r
 | R021 | Authenticated Tree-Head Envelopes and Deterministic Signature Transcripts | CPIE-011 signed tree-head envelope composed with CPIE-010; 133-test repository CI passed |
 | R022 | Rollback-Resistant Verifier State Through Independent Witness Floors | CPIE-012 SQLite-backed synthetic witness floors, challenge-bound receipts and quorum rollback detection; 146-test repository CI passed; adversarial quorum rollback limitation demonstrated |
 | R023 | Cross-Domain Witness Gossip and Split-View Reconciliation | CPIE-013 authenticated peer observations, challenge binding and conservative Merkle reconciliation; full repository CI passed 154 tests in 12.161 seconds; synthetic only |
-| R024 | Causal Identity Evidence Graphs Across Network Partitions | CPIE-014 signed event DAG, partition union, missing-parent and fork reporting; synthetic CI pending |
+| R024 | Causal Identity Evidence Graphs Across Network Partitions | CPIE-014 signed event DAG, partition union, missing-parent and fork reporting; full repository CI passed 162 tests in 12.499 seconds; synthetic only |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
