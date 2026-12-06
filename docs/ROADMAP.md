@@ -23,7 +23,7 @@
 - [x] CPIE-003 threshold recovery implementation; 30 unit tests passed in GitHub Actions.
 - [x] CPIE-004 signed evidence fragments, category quorums, missing-evidence reporting, dissent and conflict detection; 42-test CI passed.
 - [x] CPIE-005 context-scoped references, salted claim commitments, selective openings and verifier-bound holder proofs; 57-test CI passed.
-- [x] CPIE-006 backend-neutral predicate request contract plus synthetic AnonCreds v1 predicate proof generation, verification, false-predicate rejection and verifier-context challenge binding; CI passed 73 tests.
+- [x] CPIE-006 backend-neutral predicate request contract plus synthetic AnonCreds v1 predicate proof generation, verification, false-predicate rejection and verifier-context challenge binding; CI passed 74 tests.
 - [ ] Persist guard, recovery epoch, issuer revocation and witness state securely.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [ ] Add authenticated witness gossip and split-view experiments.
