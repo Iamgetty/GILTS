@@ -72,6 +72,7 @@ Only synthetic DNA-attestation fixtures are permitted in this research prototype
 
 GILTS currently includes:
 - a backend-neutral predicate request contract and canonical digest;
+- an atomic, thread-safe, process-local nonce registry that rejects replay and expired requests;
 - a synthetic AnonCreds v1 adapter that issues a test credential, creates a native predicate presentation and verifies it;
 - challenge derivation from the canonical GILTS request digest, including verifier-context binding;
 - tests that accept a true predicate, accept the equality boundary, reject an unsatisfied predicate, reject a presentation under a different verifier context, and inspect the requested-proof disclosure structure.
@@ -85,9 +86,11 @@ The AnonCreds library—not custom GILTS cryptographic code—provides the actua
 - [x] false-predicate presentation rejected;
 - [x] wrong-verifier-context presentation rejected through challenge binding;
 - [x] proof presentation's requested-proof structure does not reveal the hidden attribute;
-- [ ] tampered-proof and explicit replay tests;
+- [ ] tampered-proof tests;
+- [x] explicit replay, expiry and concurrent-consumption tests for the in-memory nonce registry;
 - [ ] expiry, revocation and status-freshness tests;
-- [ ] persistent atomic nonce consumption;
+- [x] process-local atomic nonce consumption and replay rejection;
+- [ ] durable, cross-process nonce consumption backed by rollback-resistant storage;
 - [ ] independent issuer, holder and verifier processes;
 - [ ] documented dependency provenance and independent cryptographic review;
 - [x] reproducible CI tests using synthetic credentials only.
