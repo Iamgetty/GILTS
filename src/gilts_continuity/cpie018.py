@@ -7,6 +7,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 PROTOCOL_ID = "GILTS-CPIE-018"
 REQUIRED = frozenset({"evidence", "issuer_attestation", "key_status_history"})
 OPTIONAL = frozenset({"timestamp_token", "witness_bundle"})
+CPIE020_COMMITMENT_DOMAIN = b"GILTS-CPIE-020-ARCHIVE-COMMITMENT-v1\x00"
 
 def _digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -86,3 +87,14 @@ def verify_evidence_archive(archive: EvidenceArchive, trusted_archive_keys: Mapp
     rejected.update(set(declared)^set(actual))
     if rejected: return ArchiveVerification("artifact_integrity_failure",m.archive_id,tuple(sorted(verified)),(),tuple(sorted(rejected)))
     return ArchiveVerification("archive_integrity_verified",m.archive_id,tuple(sorted(verified)),(),())
+
+def compute_core_archive_commitment(archive: EvidenceArchive, trusted_archive_keys: Mapping[str,bytes]) -> bytes:
+    """Return CPIE-020 commitment for a verified core archive without detached attachments."""
+    verification = verify_evidence_archive(archive, trusted_archive_keys)
+    if verification.status != "archive_integrity_verified":
+        raise ValueError("core archive integrity verification failed")
+    artifact_roles = {item.role for item in archive.artifacts}
+    manifest_roles = {role for role, _ in archive.manifest.artifact_digests}
+    if artifact_roles != REQUIRED or manifest_roles != REQUIRED:
+        raise ValueError("CPIE-020 core archive must contain exactly the three required roles")
+    return hashlib.sha256(CPIE020_COMMITMENT_DOMAIN + _transcript(archive.manifest) + archive.signature).digest()
