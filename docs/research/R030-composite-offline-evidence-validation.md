@@ -2,7 +2,7 @@
 
 **Research identifier:** R030  
 **Protocol workstream:** CPIE-020  
-**Status:** Design specification; core-archive commitment primitive implemented, composite orchestration pending  
+**Status:** Composite orchestration and CPIE-021 witness binding implemented; genuine TSA fixture pending  
 **Scope:** Synthetic, offline verification of an archived evidence package and its historical trust context
 
 ## Abstract
@@ -46,7 +46,7 @@ The verifier consumes:
 1. An EvidenceArchive and trusted archive-signer keys.
 2. Explicit TSA trust roots, archived CRLs/OCSP material, a timezone-aware validation time and a policy-defined expected archive commitment imprint.
 3. The issuer's signed key-status history, registry verification keys and the signing time obtained only from an accepted timestamp result.
-4. An optional, separately verified witness decision tied to the same archive commitment.
+4. Detached CPIE-021 witness attestations tied to the same archive commitment, identity/purpose scope and verifier challenge.
 5. A versioned policy defining required layers, accepted TSA roots, issuer registry trust, witness quorum and freshness thresholds.
 
 ### Binding rule
@@ -174,3 +174,12 @@ The implementation intentionally does not accept a caller-supplied boolean or ar
 The new synthetic integration tests exercise valid orchestration using a mocked CPIE-019 timestamp validator, missing/invalid timestamp short-circuiting, policy mismatch, archive tampering, exact evidence commitment binding, issuer-key compromise and unknown-compromise ambiguity, required-witness refusal, scope mismatch and attestation expiry. These tests verify orchestration and stage ordering only. They do not verify a genuine RFC 3161 token, and they do not establish real-world observation truth, identity linkage, provider independence or production readiness.
 
 The policy currently supports a single required evidence type for this archive's single issuer attestation. Multi-attestation aggregation, signed policy distribution, integrated witness verification, deterministic canonical report serialization and a genuine TSA-signed fixture remain future work.
+
+
+## CPIE-021 integration update
+
+The composite verifier now accepts detached CPIE-021 witness attestations and verifies them against the locally computed core commitment, expected purpose context, explicit identity scope, verifier challenge, verification time, publisher trust registry and witness trust registry. A required quorum is policy-configured. Missing or failed required witness evidence remains `witness_unconfirmed`; optional failed evidence is retained as `valid_with_optional_gaps`.
+
+CPIE-021 v1 requires all counted witnesses to attest the same publisher-signed tree head. It refuses to order different tree sizes and reports same-size root conflicts. Its current statement is a signed association between the archive commitment and checkpoint, not a Merkle inclusion proof. That limitation is explicit and must be closed before claiming that the archive is present as a leaf in the transparency tree.
+
+The integration tests use synthetic keys and a mocked CPIE-019 timestamp validator. A genuine TSA-signed token fixture remains mandatory.
