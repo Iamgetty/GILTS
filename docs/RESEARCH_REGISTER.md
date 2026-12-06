@@ -31,6 +31,7 @@ This register is the canonical index. Conversation-derived drafts are not peer-r
 | R025 | Semantic Conflict Classification Without Automatic Winners | CPIE-015 signed claim assertions, policy-authorized supersession and conservative conflict classification; full repository CI passed 171 tests in 9.834 seconds; synthetic only |
 | R026 | Independent Evidence Domains and Privacy-Minimizing Identity Linkage | CPIE-016 purpose-scoped signed evidence attestations, issuer-scope checks and synthetic evidence coverage; full repository CI passed 184 tests in 7.912 seconds; synthetic only |\n| R027 | Evidence Survival Beyond the Lifetime of Its Original Source | CPIE-017 signed key-status history and historical evaluation prototype; full repository CI passed 195 tests in 11.067 seconds; synthetic only |
 | R028 | Portable Evidence Preservation and Offline Verification | CPIE-018 signed archive manifest and artifact-integrity verifier; full repository CI passed 205 tests in 13.493 seconds; synthetic only |
+| R029 | RFC 3161 Timestamp Token Validation for Portable Evidence | CPIE-019 pyHanko validation adapter with explicit trust roots and offline revocation inputs; six adapter tests; genuine TSA token fixture pending |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
