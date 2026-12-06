@@ -13,7 +13,7 @@ import subprocess
 from asn1crypto import tsp
 
 
-def create_genuine_openssl_timestamp(directory: Path, payload: bytes) -> tuple[bytes, bytes, bytes]:
+def create_genuine_openssl_timestamp(directory: Path, payload: bytes, *, precomputed_sha256: bool = False) -> tuple[bytes, bytes, bytes]:
     openssl = shutil.which("openssl")
     if openssl is None:
         raise RuntimeError("OpenSSL executable is required for the genuine RFC 3161 fixture")
@@ -76,8 +76,15 @@ def create_genuine_openssl_timestamp(directory: Path, payload: bytes) -> tuple[b
         "accuracy = secs:1\nordering = yes\ntsa_name = yes\ness_cert_id_chain = no\n",
         encoding="ascii",
     )
-    subprocess.run([openssl, "ts", "-query", "-data", str(data), "-sha256",
-                    "-cert", "-out", str(query)], check=True, capture_output=True)
+    if precomputed_sha256:
+        if len(payload) != 32:
+            raise ValueError("precomputed SHA-256 input must be exactly 32 bytes")
+        query_command = [openssl, "ts", "-query", "-digest", payload.hex(),
+                         "-sha256", "-cert", "-out", str(query)]
+    else:
+        query_command = [openssl, "ts", "-query", "-data", str(data), "-sha256",
+                         "-cert", "-out", str(query)]
+    subprocess.run(query_command, check=True, capture_output=True)
     subprocess.run([openssl, "ts", "-reply", "-queryfile", str(query),
                     "-config", str(tsa_config), "-out", str(response)],
                    check=True, capture_output=True)
