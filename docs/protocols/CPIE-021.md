@@ -1,6 +1,6 @@
 # CPIE-021 — Challenge-Bound Witness Attestations for Composite Archives
 
-**Status:** Initial synthetic implementation; CI and independent review pending  
+**Status:** Initial synthetic implementation and CPIE-020 integration; 244-test repository CI passed; independent review pending  
 **Research paper:** R031  
 **Protocol version:** 1 (prototype)
 
@@ -83,7 +83,7 @@ Synthetic tests cover:
 - invalid witness signature;
 - unknown publisher key.
 
-Passing these tests establishes implementation behavior only. It does not establish deployment security, real witness independence, or operational correctness.
+The initial integrated repository CI passed 244 tests in 10.369 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47707711763). Passing these tests establishes implementation behavior only. It does not establish deployment security, real witness independence, or operational correctness.
 
 ## 9. Related work
 
