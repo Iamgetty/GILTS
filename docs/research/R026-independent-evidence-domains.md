@@ -57,4 +57,8 @@ CPIE-016 separates evidence authenticity, category coverage and source-domain di
 - NIST, SP 800-63A-4 Identity Proofing and Enrollment (2025): https://csrc.nist.gov/pubs/sp/800/63/A/4/final
 - NIST, SP 800-63C-4 Federation and Assertions (2025): https://csrc.nist.gov/pubs/sp/800/63/C/4/final
 
+## Validation result
+
+The full repository CI passed **184 tests in 7.912 seconds**, including 13 CPIE-016 synthetic tests. Run: https://github.com/Iamgetty/GILTS/actions/runs/47694820940. This is software test evidence only, not field validation or an independent security audit.
+
 This is a research prototype, not an independently reviewed standard or production identity system.
