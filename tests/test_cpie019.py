@@ -1,5 +1,6 @@
 import unittest
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from asn1crypto import cms, tsp, core
 from gilts_continuity.cpie019 import validate_rfc3161_timestamp
@@ -40,16 +41,18 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         mock_status = {
             "intact": True, "valid": True, "trust_problem_indic": None,
             "signing_cert": object(), "pkcs7_signature_mechanism": "sha256_rsa",
-            "md_algorithm": "sha256", "validation_path": object(),
+            "md_algorithm": "sha256", "validation_path": None,
             "revocation_details": None, "error_time_horizon": None,
             "validation_time": datetime(2026,1,2,tzinfo=timezone.utc),
             "qualification_result": None,
             "timestamp": datetime(2026,1,1,tzinfo=timezone.utc),
         }
+        accepted_status = SimpleNamespace(bottom_line=True, timestamp=mock_status["timestamp"])
         with (
             patch("asn1crypto.x509.Certificate.load",return_value=object()),
             patch("pyhanko_certvalidator.ValidationContext") as context,
             patch("pyhanko.sign.validation.generic_cms.validate_tst_signed_data",new=AsyncMock(return_value=mock_status)) as validator,
+            patch("pyhanko.sign.validation.status.TimestampSignatureStatus",return_value=accepted_status) as status_factory,
         ):
             r = await validate_rfc3161_timestamp(token_der=self.token(), expected_imprint=b"z"*32,
                 trusted_roots_der=[b"synthetic-root"], validation_time=datetime(2026,1,2,tzinfo=timezone.utc),
@@ -63,6 +66,7 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         digest_provider = validator.await_args.args[2]
         self.assertTrue(callable(digest_provider))
         self.assertEqual(digest_provider("sha256"),b"z"*32)
+        status_factory.assert_called_once_with(**mock_status)
 
     async def test_rejects_unaccepted_validator_status(self):
         mock_status = {
@@ -74,10 +78,12 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
             "qualification_result": None,
             "timestamp": datetime(2026,1,1,tzinfo=timezone.utc),
         }
+        rejected_status = SimpleNamespace(bottom_line=False, timestamp=mock_status["timestamp"])
         with (
             patch("asn1crypto.x509.Certificate.load",return_value=object()),
             patch("pyhanko_certvalidator.ValidationContext"),
             patch("pyhanko.sign.validation.generic_cms.validate_tst_signed_data",new=AsyncMock(return_value=mock_status)),
+            patch("pyhanko.sign.validation.status.TimestampSignatureStatus",return_value=rejected_status),
         ):
             r = await validate_rfc3161_timestamp(token_der=self.token(), expected_imprint=b"x"*32,
                 trusted_roots_der=[b"synthetic-root"], validation_time=datetime(2026,1,2,tzinfo=timezone.utc))
