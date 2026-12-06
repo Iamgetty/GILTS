@@ -1,6 +1,6 @@
 # CPIE-022 — Archive Commitment Inclusion Proofs
 
-**Status:** Initial synthetic implementation; CPIE-020 integration and CI pending  
+**Status:** Synthetic implementation integrated into CPIE-020; 258-test repository CI passed; independent review pending  
 **Research paper:** R032  
 **Protocol version:** 1 (prototype)
 
@@ -46,7 +46,7 @@ The leaf is a commitment, not raw evidence. Nevertheless, repeated commitments a
 
 ## 6. Tests
 
-Synthetic tests cover valid inclusion, wrong commitment, wrong tree size, wrong root, tampered path, incorrect leaf at proof-generation time, malformed digest and unsupported proof representation. The full repository CI result is pending.
+Synthetic tests cover valid inclusion, wrong commitment, wrong tree size, wrong root, tampered path, incorrect leaf at proof-generation time, malformed digest and unsupported proof representation. The full repository CI passed **258 tests in 13.305 seconds** (run https://github.com/Iamgetty/GILTS/actions/runs/47708106887).
 
 ## 7. References
 
