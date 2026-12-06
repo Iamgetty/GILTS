@@ -46,6 +46,12 @@ class WitnessedCheckpointTests(unittest.TestCase):
         self.assertTrue(result.accepted)
         self.assertEqual(result.status, "advanced")
 
+    def test_invalid_signature_using_trusted_witness_id_does_not_trigger_split_view(self):
+        forged = create_witness_attestation("GILTS-SYNTHETIC-1", 10, "head-b", "w3", Ed25519PrivateKey.generate())
+        result = self.verify(self.attest() + [forged])
+        self.assertTrue(result.accepted)
+        self.assertEqual(result.status, "advanced")
+
     def test_stale_checkpoint_rejected_even_with_quorum(self):
         result = self.verify(self.attest(size=8), checkpoint_size=8, previous_size=9)
         self.assertFalse(result.accepted)
