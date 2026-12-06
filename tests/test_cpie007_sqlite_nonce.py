@@ -57,7 +57,7 @@ class SQLiteNonceRegistryTests(unittest.TestCase):
     def test_expired_rows_are_pruned_during_consumption(self):
         registry = SQLiteNonceRegistry(self.database)
         registry.consume(request(), 100)
-        registry.consume(request(nonce=b"y" * 32), 200)
+        registry.consume(request(nonce=b"y" * 32, issued_at=200, expires_at=300), 200)
         self.assertEqual(len(registry), 1)
 
     def test_explicit_prune_returns_deleted_count(self):
