@@ -13,6 +13,7 @@ from .cpie018 import ArchiveManifest, ArchiveArtifact, EvidenceArchive, ArchiveV
 from .cpie019 import TimestampValidation, validate_rfc3161_timestamp
 from .cpie020 import ComponentResult, CompositePolicy, CompositeValidationReport, encode_evidence_attestation, decode_evidence_attestation, encode_key_status_history, decode_key_status_history, validate_composite_evidence
 from .cpie021 import ArchiveWitnessAttestation, WitnessBundleDecision, create_archive_witness_attestation, verify_archive_witness_bundle
+from .cpie022 import ArchiveInclusionProof, ArchiveInclusionDecision, archive_commitment_leaf, create_archive_inclusion_proof, verify_archive_inclusion_proof
 from .checkpoint import Checkpoint, CheckpointDecision, CheckpointGuard, create_checkpoint, verify_checkpoint
 from .distributed import (
     KeyRotationProof, WitnessAttestation, QuorumResult,
@@ -60,6 +61,8 @@ __all__ = [
     "encode_key_status_history", "decode_key_status_history", "validate_composite_evidence",
     "ArchiveWitnessAttestation", "WitnessBundleDecision",
     "create_archive_witness_attestation", "verify_archive_witness_bundle",
+    "ArchiveInclusionProof", "ArchiveInclusionDecision", "archive_commitment_leaf",
+    "create_archive_inclusion_proof", "verify_archive_inclusion_proof",
     "Checkpoint", "CheckpointDecision", "CheckpointGuard",
     "create_checkpoint", "verify_checkpoint",
     "KeyRotationProof", "WitnessAttestation", "QuorumResult",
