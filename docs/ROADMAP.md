@@ -19,7 +19,7 @@
 - [x] Witness attestations, distinct-witness quorum and observed fork reporting.
 - [x] CPIE-002 implementation CI passed.
 - [x] CPIE-003 threshold recovery implementation; 30 unit tests passed in GitHub Actions.
-- [x] CPIE-004 signed evidence fragments, category quorums, missing-evidence reporting, dissent and conflict detection; CI pending.
+- [x] CPIE-004 signed evidence fragments, category quorums, missing-evidence reporting, dissent and conflict detection; 42-test CI passed.
 - [ ] Persist guard, recovery epoch, issuer revocation and witness state securely.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [ ] Add authenticated witness gossip and split-view experiments.
