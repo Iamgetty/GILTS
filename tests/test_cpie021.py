@@ -125,6 +125,33 @@ class CPIE021Tests(unittest.TestCase):
         )
         self.assertFalse(decision.accepted)
 
+    def test_future_publisher_checkpoint_is_rejected(self):
+        future_head = create_signed_tree_head(
+            identity_ref=self.identity, tree_size=12, root_digest="cd" * 32,
+            timestamp=self.now + 1, key_id="publisher", private_key=self.publisher,
+        )
+        decision = self.verify([
+            self.make("w0", tree_head=future_head), self.make("w1"),
+        ])
+        self.assertFalse(decision.accepted)
+
+    def test_same_size_fork_is_detected_even_with_another_tree_size(self):
+        conflicting = create_signed_tree_head(
+            identity_ref=self.identity, tree_size=12, root_digest="ef" * 32,
+            timestamp=self.now - 8, key_id="publisher", private_key=self.publisher,
+        )
+        newer = create_signed_tree_head(
+            identity_ref=self.identity, tree_size=13, root_digest="aa" * 32,
+            timestamp=self.now - 4, key_id="publisher", private_key=self.publisher,
+        )
+        decision = self.verify([
+            self.make("w0", tree_head=conflicting),
+            self.make("w1", tree_head=newer),
+            self.make("w2"),
+        ], required_quorum=3)
+        self.assertFalse(decision.accepted)
+        self.assertEqual(decision.status, "authenticated_checkpoint_fork")
+
 
 if __name__ == "__main__":
     unittest.main()
