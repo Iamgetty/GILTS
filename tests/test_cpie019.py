@@ -5,10 +5,11 @@ from unittest.mock import AsyncMock, patch
 from asn1crypto import cms, tsp, core
 from gilts_continuity.cpie019 import validate_rfc3161_timestamp
 
+
 class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
-    def token(self, content_type="tst_info"):
+    def token(self, content_type="tst_info", algorithm="sha256", digest=b"x"*32):
         if content_type == "tst_info":
-            payload = tsp.TSTInfo({"version":"v1","policy":"1.2.3","message_imprint":{"hash_algorithm":{"algorithm":"sha256"},"hashed_message":b"x"*32},"serial_number":7,"gen_time":"20261206120000Z"})
+            payload = tsp.TSTInfo({"version":"v1","policy":"1.2.3","message_imprint":{"hash_algorithm":{"algorithm":algorithm},"hashed_message":digest},"serial_number":7,"gen_time":"20261206120000Z"})
         else:
             payload = core.ParsableOctetString(b"synthetic")
         encap = cms.EncapsulatedContentInfo({"content_type": content_type, "content": payload})
@@ -36,6 +37,21 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         r = await validate_rfc3161_timestamp(token_der=self.token("data"), expected_imprint=b"x"*32,
             trusted_roots_der=[b"root"], validation_time=datetime.now(timezone.utc))
         self.assertEqual(r.status,"wrong_econtent_type")
+
+    async def test_rejects_unsupported_hash_algorithm_before_validator(self):
+        r = await validate_rfc3161_timestamp(token_der=self.token(algorithm="sha1"), expected_imprint=b"x"*32,
+            trusted_roots_der=[b"root"], validation_time=datetime.now(timezone.utc))
+        self.assertEqual(r.status,"unsupported_imprint_algorithm")
+
+    async def test_rejects_wrong_sha256_digest_length(self):
+        r = await validate_rfc3161_timestamp(token_der=self.token(digest=b"x"*20), expected_imprint=b"x"*32,
+            trusted_roots_der=[b"root"], validation_time=datetime.now(timezone.utc))
+        self.assertEqual(r.status,"invalid_imprint_length")
+
+    async def test_rejects_wrong_expected_digest_length(self):
+        r = await validate_rfc3161_timestamp(token_der=self.token(), expected_imprint=b"x"*20,
+            trusted_roots_der=[b"root"], validation_time=datetime.now(timezone.utc))
+        self.assertEqual(r.status,"invalid_imprint_length")
 
     async def test_delegates_with_fetching_disabled_and_explicit_roots(self):
         mock_status = {
@@ -67,6 +83,8 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         digest_provider = validator.await_args.kwargs["expected_tst_imprint"]
         self.assertTrue(callable(digest_provider))
         self.assertEqual(digest_provider("sha256"),b"z"*32)
+        with self.assertRaises(ValueError):
+            digest_provider("sha1")
         status_factory.assert_called_once_with(**mock_status)
 
     async def test_rejects_unaccepted_validator_status(self):
@@ -95,4 +113,6 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
             trusted_roots_der=[b"root"], validation_time=datetime.now(timezone.utc))
         self.assertEqual(r.status,"invalid_expected_imprint")
 
-if __name__ == "__main__": unittest.main()
+
+if __name__ == "__main__":
+    unittest.main()
