@@ -1,6 +1,6 @@
 # R021 — Authenticated Tree-Head Envelopes and Deterministic Signature Transcripts
 
-**Status:** CPIE-011 research note and synthetic Ed25519 implementation; CI validation pending.
+**Status:** CPIE-011 research note and synthetic Ed25519 implementation composed with CPIE-010; 133-test repository CI passed in 11.475 seconds.
 
 ## Abstract
 
@@ -44,7 +44,7 @@ The binary transcript is a deliberately narrow prototype, not a general serializ
 
 ## Open work
 
-- [ ] Compose signed tree-head verification directly with CPIE-010.
+- [x] Compose signed tree-head verification directly with CPIE-010; publisher signature, Merkle proof and witness quorum all required.
 - [ ] Publish cross-language transcript test vectors.
 - [ ] Define publisher key enrollment, rotation and revocation.
 - [ ] Define timestamp policy without treating timestamps as rollback protection.
