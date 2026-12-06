@@ -1,6 +1,6 @@
 # R023 — Cross-Domain Witness Gossip and Split-View Reconciliation
 
-**Status:** CPIE-013 research design and synthetic reference implementation. Test results pending CI.
+**Status:** CPIE-013 research design and synthetic reference implementation; full repository CI passed 154 tests in 12.161 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47693362301).
 
 ## Abstract
 
@@ -63,7 +63,7 @@ Peer trust is configured explicitly; the protocol does not automatically expand 
 
 ## Results
 
-Pending automated CI. Results will be updated only from the repository's completed test run.
+The full repository test suite passed **154 tests in 12.161 seconds** in GitHub Actions run https://github.com/Iamgetty/GILTS/actions/runs/47693362301. CPIE-013 includes targeted scenarios for identical authenticated heads, same-size split view, valid Merkle extension, missing proof, invalid proof, stale challenge replay, unknown peer rejection, refusal to select the largest head automatically, and multi-size fork detection. The count includes all repository tests, not only CPIE-013. Results are synthetic software tests, not field trials.
 
 ## Conclusion
 
