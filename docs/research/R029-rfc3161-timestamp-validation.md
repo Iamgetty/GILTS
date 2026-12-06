@@ -14,21 +14,21 @@ RFC 3161 defines the timestamp token as CMS SignedData containing DER-encoded TS
 
 RFC 5816 updates RFC 3161 to permit ESSCertIDv2, supporting certificate identification with algorithms beyond SHA-1. [2]
 
-pyHanko exposes a CMS timestamp validator accepting SignedData, a pyhanko-certvalidator ValidationContext and the expected imprint. Its validation context supports explicit roots, a validation time, archived CRLs/OCSP responses and disabled network fetching. [3][4]
+pyHanko exposes a CMS timestamp validator accepting SignedData, a pyhanko-certvalidator ValidationContext and an expected-imprint callback. Its validation context supports explicit roots, a validation time, archived CRLs/OCSP responses and disabled network fetching. [3][4]
 
 ## Design
-The function validate_rfc3161_timestamp accepts DER token bytes, expected imprint bytes, explicit root certificates, timezone-aware validation time and optional archived CRL/OCSP material. It rejects missing roots, malformed CMS and incorrect content types. It sets allow_fetching=false and revocation_mode=hard-fail, then delegates CMS signature, TSA certificate path and message-imprint validation to pyHanko.
+The function validate_rfc3161_timestamp accepts DER token bytes, expected imprint bytes, explicit root certificates, timezone-aware validation time and optional archived CRL/OCSP material. It rejects missing roots, malformed CMS and incorrect content types. It sets allow_fetching=false and applies CertRevTrustPolicy(REQUIRE_REVINFO), then delegates CMS signature, TSA certificate path and message-imprint validation to pyHanko. The adapter constructs TimestampSignatureStatus from the validator's returned keyword arguments and accepts only a positive bottom_line result.
 
 ## Experiment
-Six synthetic adapter tests cover explicit trust requirements, timezone-aware validation time, wrong CMS content type, wrong encapsulated content type, validator delegation policy and empty imprint rejection.
+Seven synthetic adapter tests cover explicit trust requirements, timezone-aware validation time, wrong CMS content type, wrong encapsulated content type, validator delegation policy, rejected validator status and empty imprint rejection. The positive-path test isolates the adapter from pyHanko's internal status-object implementation by mocking the status factory; it verifies that returned status fields are passed through and that only an accepted bottom-line result is mapped to success.
 
 ## Results
-These tests exercise adapter policy wiring and parser/error handling. The delegated cryptographic validator is mocked; no claim of successful validation of a genuine TSA token is made. A genuine TSA-signed DER fixture and adversarial interoperability tests remain required.
+These tests exercise adapter policy wiring and parser/error handling. The delegated cryptographic validator and status factory are mocked; no claim of successful validation of a genuine TSA token is made. A genuine TSA-signed DER fixture and adversarial interoperability tests remain required.
 
 ## Security and limitations
 - Trust roots must be selected by verifier policy; attacker-controlled roots defeat validation.
 - Network fetching is disabled. The archive must carry required certificates and revocation evidence.
-- Hard-fail revocation can reject a token when historical revocation evidence is missing.
+- REQUIRE_REVINFO can reject a token when required historical revocation evidence is missing.
 - Validation time is verifier-supplied and must not be confused with the token's claimed genTime.
 - A valid timestamp establishes a trusted time assertion over a digest, not the truth of evidence or identity of a person.
 - No independent review of pyHanko or this adapter has occurred.
