@@ -120,7 +120,7 @@ No experiment may claim production security from unit tests alone.
 
 ## 10. Initial experimental results
 
-The repository's latest GitHub Actions run for the native integration reported **74 tests passed**. The two backend integration tests established that:
+The repository's latest GitHub Actions run for the native integration reported **80 tests passed**. The two backend integration tests established that:
 
 - a synthetic holder credential with age 25 can produce a genuine AnonCreds predicate presentation for `age_years >= 18`;
 - the boundary case age 18 satisfies `age_years >= 18`;
@@ -129,12 +129,12 @@ The repository's latest GitHub Actions run for the native integration reported *
 - a false predicate (`age_years >= 18` for a synthetic age of 16) cannot be presented;
 - reusing the presentation against a request bound to a different verifier context does not verify.
 
-These tests are synthetic and run issuer, holder and verifier roles in one process. They are not a distributed deployment, an independent audit or a formal security proof. The challenge-binding and equality-boundary refinements passed GitHub Actions run 47648283549 against code commit 12b578804ddc2610ca8367eacf47adeb72a3886f (74 tests total).
+These tests are synthetic and run issuer, holder and verifier roles in one process. They are not a distributed deployment, an independent audit or a formal security proof. The challenge-binding, equality-boundary and in-memory replay-guard refinements passed GitHub Actions run 47648415718 against code commit 18d93618f49a010e8ffe487b624409d6161fa1d7 (80 tests total). The six new replay-guard tests cover duplicate use, verifier scoping, expiry, pruning, concurrent consumption and attempts to reuse a nonce with a changed threshold.
 
 ## 11. Limitations and open questions
 
 - The experiment uses a single-process synthetic issuer/holder/verifier setup; independent services, key custody and network transport are not implemented.
-- Revocation, credential status freshness, one-time nonce consumption at a persistent verifier, signed request transport, and durable trust registries are not implemented.
+- Revocation, credential status freshness, durable cross-process one-time nonce consumption, signed request transport, and durable trust registries are not implemented. GILTS now has an atomic in-memory replay guard, but its state is lost on process restart.
 - The AnonCreds Python wrapper's exact API, version compatibility, platform support and maintenance posture require continued review.
 - BBS selective disclosure and integer predicate proofs solve related but different problems.
 - Revocation, trust registry, issuer governance and cross-border legal recognition remain unresolved.
