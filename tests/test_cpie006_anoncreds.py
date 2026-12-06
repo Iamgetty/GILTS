@@ -19,6 +19,11 @@ class AnonCredsPredicateIntegrationTests(unittest.TestCase):
         self.assertEqual(result["revealed_attributes"], {})
         self.assertFalse(result["wrong_verifier_verified"])
 
+    def test_predicate_equal_to_threshold_verifies(self):
+        result = run_synthetic_age_predicate(age_years=18, threshold=18)
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["revealed_attributes"], {})
+
     def test_false_predicate_cannot_be_presented(self):
         # AnonCreds must refuse to construct a proof for an unsatisfied predicate.
         with self.assertRaises(AnoncredsError):
