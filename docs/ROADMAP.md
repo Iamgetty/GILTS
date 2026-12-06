@@ -1,11 +1,12 @@
 # GILTS Development Roadmap
 
 ## Phase 0 — Research baseline
-- [x] Independent project charter and research register R001–R013.
+- [x] Independent project charter and research register R001–R014.
 - [x] Initial architecture and threat model.
 - [x] R010 preliminary standards comparison.
 - [x] R012 CPIE-002 research and protocol drafts.
 - [x] R013 CPIE-003 recovery research and protocol drafts.
+- [x] R014 CPIE-004 partial evidence reconstruction research and protocol drafts.
 - [ ] Expand papers with primary-source literature and formal citations.
 - [ ] Complete jurisdiction-aware patent landscape.
 
@@ -17,16 +18,18 @@
 - [x] Dual-signed key rotation.
 - [x] Witness attestations, distinct-witness quorum and observed fork reporting.
 - [x] CPIE-002 implementation CI passed.
-- [x] CPIE-003 threshold recovery implementation; all 30 unit tests passed in GitHub Actions.
-- [ ] Persist guard, recovery epoch and witness state securely.
+- [x] CPIE-003 threshold recovery implementation; 30 unit tests passed in GitHub Actions.
+- [x] CPIE-004 signed evidence fragments, category quorums, missing-evidence reporting, dissent and conflict detection; CI pending.
+- [ ] Persist guard, recovery epoch, issuer revocation and witness state securely.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [ ] Add authenticated witness gossip and split-view experiments.
-- [ ] Benchmark rotation, recovery and witness verification.
+- [ ] Benchmark rotation, recovery and evidence reconstruction.
 
 ## Phase 2 — Formal protocol
 - [x] CPIE-001 v0.1 draft.
 - [x] CPIE-002 v0.1 draft.
 - [x] CPIE-003 v0.1 draft.
+- [x] CPIE-004 v0.1 draft.
 - [ ] Formal state machine and threat analysis.
 - [ ] Credential issuance, revocation and recovery policy.
 - [ ] Privacy analysis of pseudonym and witness correlation.
