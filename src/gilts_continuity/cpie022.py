@@ -73,6 +73,17 @@ def verify_archive_inclusion_proof(
     if not isinstance(proof, ArchiveInclusionProof):
         return ArchiveInclusionDecision(False, "malformed_inclusion_proof", None, None, None,
             "The inclusion proof has an unsupported representation.")
+    if (
+        not isinstance(proof.commitment_sha256, str)
+        or not isinstance(proof.root_digest, str)
+        or isinstance(proof.leaf_index, bool) or not isinstance(proof.leaf_index, int)
+        or isinstance(proof.tree_size, bool) or not isinstance(proof.tree_size, int)
+        or not isinstance(expected_commitment_sha256, str)
+        or not isinstance(expected_tree_root, str)
+        or isinstance(expected_tree_size, bool) or not isinstance(expected_tree_size, int)
+    ):
+        return ArchiveInclusionDecision(False, "malformed_inclusion_proof",
+            None, None, None, "The inclusion proof or expected checkpoint fields have invalid types.")
     if proof.commitment_sha256.lower() != expected_commitment_sha256.lower():
         return ArchiveInclusionDecision(False, "archive_commitment_mismatch",
             proof.leaf_index, proof.tree_size, proof.root_digest,
