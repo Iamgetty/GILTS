@@ -1,6 +1,6 @@
 # R022 — Rollback-Resistant Verifier State Through Independent Witness Floors
 
-**Status:** CPIE-012 synthetic protocol and SQLite reference implementation; CI validation pending.
+**Status:** CPIE-012 synthetic protocol and SQLite reference implementation; 146-test repository CI passed in 10.122 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47692843390).
 
 ## Abstract
 
