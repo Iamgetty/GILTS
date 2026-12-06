@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 from .tree_head import SignedTreeHead, verify_signed_tree_head
 
 
-_DOMAIN = b"GILTS-CPIE-021-WITNESS-ATTESTATION-v1\\x00"
+_DOMAIN = b"GILTS-CPIE-021-WITNESS-ATTESTATION-v1\x00"
 
 
 @dataclass(frozen=True)
