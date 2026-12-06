@@ -2,7 +2,7 @@
 
 **Research identifier:** R032  
 **Protocol workstream:** CPIE-022  
-**Status:** Initial implementation and CPIE-020 integration; CI pending  
+**Status:** CPIE-022 inclusion verifier integrated into CPIE-020; 258-test repository CI passed  
 **Scope:** Synthetic Merkle inclusion proofs for domain-separated archive commitments
 
 ## Abstract
@@ -64,7 +64,7 @@ The prototype uses synthetic data and keys. It does not implement a production t
 
 ## Measured results
 
-CI is pending for the current CPIE-022 integration. Do not claim a passing test count until the workflow completes.
+Full repository CI passed **258 tests in 13.305 seconds** after CPIE-022 integration and the corrected composite-report assertion: https://github.com/Iamgetty/GILTS/actions/runs/47708106887. All data and keys are synthetic.
 
 ## References
 
