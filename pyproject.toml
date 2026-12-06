@@ -9,5 +9,9 @@ description = "Synthetic research prototype for GILTS identity continuity proofs
 requires-python = ">=3.11"
 dependencies = ["cryptography>=44.0.0"]
 
+[project.optional-dependencies]
+# Pinned research backend; not a production approval or security endorsement.
+anoncreds = ["anoncreds==0.2.3"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
