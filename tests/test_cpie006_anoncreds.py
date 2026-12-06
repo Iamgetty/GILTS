@@ -17,6 +17,7 @@ class AnonCredsPredicateIntegrationTests(unittest.TestCase):
         self.assertTrue(result["verified"])
         self.assertTrue(result["predicate_referent_present"])
         self.assertEqual(result["revealed_attributes"], {})
+        self.assertFalse(result["wrong_verifier_verified"])
 
     def test_false_predicate_cannot_be_presented(self):
         # AnonCreds must refuse to construct a proof for an unsatisfied predicate.
