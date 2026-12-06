@@ -105,3 +105,42 @@ def verify_witnessed_checkpoint_with_consistency(
         # Merkle proof above has been independently verified.
         extension_verified=True,
     )
+
+
+def verify_authenticated_witnessed_checkpoint(
+    *,
+    signed_tree_head,
+    trusted_publishers: Mapping[str, bytes],
+    expected_identity_ref: str,
+    attestations: list[WitnessAttestation],
+    trusted_witnesses: Mapping[str, bytes],
+    required_quorum: int,
+    previous_size: int,
+    previous_head_digest: str,
+    consistency_proof: list[str] | tuple[str, ...] = (),
+) -> AnchorDecision:
+    """Verify publisher signature, Merkle extension and witness quorum together."""
+    from .tree_head import verify_signed_tree_head
+
+    if not verify_signed_tree_head(
+        signed_tree_head,
+        trusted_publishers,
+        expected_identity_ref=expected_identity_ref,
+    ):
+        identity = getattr(signed_tree_head, "identity_ref", expected_identity_ref)
+        size = getattr(signed_tree_head, "tree_size", 0)
+        root = getattr(signed_tree_head, "root_digest", "")
+        return AnchorDecision(
+            False, "publisher_signature_invalid", identity, size, root,
+        )
+    return verify_witnessed_checkpoint_with_consistency(
+        identity_ref=signed_tree_head.identity_ref,
+        checkpoint_size=signed_tree_head.tree_size,
+        head_digest=signed_tree_head.root_digest,
+        attestations=attestations,
+        trusted_witnesses=trusted_witnesses,
+        required_quorum=required_quorum,
+        previous_size=previous_size,
+        previous_head_digest=previous_head_digest,
+        consistency_proof=consistency_proof,
+    )
