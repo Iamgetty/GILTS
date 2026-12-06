@@ -152,7 +152,7 @@ This correction supersedes the earlier generic reference to an archive manifest 
 
 ## Implementation update — CPIE-020 orchestration prototype
 
-**Status:** first composite orchestration implementation committed; synthetic integration tests pending CI; genuine TSA fixture remains pending.
+**Status:** full synthetic end-to-end composite path validated with a genuine OpenSSL RFC 3161 token, TSA chain, archived CRL, CPIE-021 witness quorum and CPIE-022 inclusion proof; 259-test repository CI passed.
 
 The repository now contains `src/gilts_continuity/cpie020.py` and exports its public API from the package root. The implementation adds:
 
@@ -165,15 +165,15 @@ The repository now contains `src/gilts_continuity/cpie020.py` and exports its pu
 
 The attestation commitment is checked against SHA-256 of the exact archived evidence bytes. Issuer-key history is evaluated at RFC 3161 genTime only after the timestamp adapter reports success. A timestamp failure prevents key-history evaluation. The archive policy identifier must match the verifier policy.
 
-### Witness limitation
+### Witness and inclusion integration
 
-The implementation intentionally does not accept a caller-supplied boolean or arbitrary pre-verified witness result. There is not yet an integrated cryptographic witness-bundle parser/verifier bound to the CPIE-020 archive commitment and identity/purpose scope. If policy requires witnesses, the report returns `witness_unconfirmed`; if an optional witness attachment exists, it remains explicitly unverified and the report returns `valid_with_optional_gaps`. No witness success is fabricated.
+The composite verifier now accepts detached CPIE-021 witness attestations and verifies their signatures against explicit witness keys, their publisher-signed checkpoint against the publisher trust registry, and their commitment, identity scope, purpose context, challenge and freshness against locally computed/expected values. It requires a same-checkpoint quorum and fails closed on duplicate witness identities, conflicting roots or checkpoint disagreement. CPIE-022 then verifies that the exact domain-separated CPIE-020 commitment leaf is included in that same authenticated tree head. No caller-supplied success boolean is accepted. A required quorum without a valid inclusion proof remains unconfirmed.
 
 ### Test evidence and limitations
 
-The new synthetic integration tests exercise valid orchestration using a mocked CPIE-019 timestamp validator, missing/invalid timestamp short-circuiting, policy mismatch, archive tampering, exact evidence commitment binding, issuer-key compromise and unknown-compromise ambiguity, required-witness refusal, scope mismatch and attestation expiry. These tests verify orchestration and stage ordering only. They do not verify a genuine RFC 3161 token, and they do not establish real-world observation truth, identity linkage, provider independence or production readiness.
+The test suite now includes a full composite run with a genuine OpenSSL-generated RFC 3161 token over the exact precomputed CPIE-020 archive commitment, a locally issued TSA certificate chain, archived CRL, signed issuer attestation, historical issuer-key status, two independent synthetic witness keys, publisher-signed tree head and CPIE-022 Merkle inclusion proof. The full repository CI passed **259 tests in 8.857 seconds** on run https://github.com/Iamgetty/GILTS/actions/runs/47710299449. The earlier standalone CPIE-019 integration run also passed 260 tests, including a positive token and wrong-imprint rejection.
 
-The policy currently supports a single required evidence type for this archive's single issuer attestation. Multi-attestation aggregation, signed policy distribution, integrated witness verification, deterministic canonical report serialization and a genuine TSA-signed fixture remain future work.
+This is synthetic cryptographic interoperability evidence, not proof of real-world observation truth, human identity, provider independence or production readiness. The policy still supports exactly one archived issuer attestation. Multi-attestation aggregation, signed policy distribution, deterministic canonical report serialization, genuine public/commercial TSA interoperability, certificate rollover, long-term archival renewal and independent security review remain open.
 
 
 ## CPIE-021 integration update
@@ -190,3 +190,10 @@ The integration tests use synthetic keys and a mocked CPIE-019 timestamp validat
 CPIE-020 now supports a detached CPIE-022 archive inclusion proof. After the CPIE-021 witness quorum authenticates a publisher checkpoint, CPIE-020 verifies that the exact locally recomputed archive commitment appears as a domain-separated leaf in that same checkpoint. The default policy requires inclusion proof when witness verification is required. A quorum without inclusion does not produce a valid composite result.
 
 This establishes membership only. It does not establish append-only extension from an earlier checkpoint; that remains the role of a Merkle consistency proof. The archive leaf encoding and proof format are specified in R032/CPIE-022.
+
+
+## Full-chain experiment — genuine timestamp, witnesses and inclusion
+
+The shared test fixture `tests/rfc3161_fixture.py` creates a local root CA, issues a TSA end-entity certificate with critical timeStamping EKU, generates a signed CRL, and obtains a genuine RFC 3161 CMS token from OpenSSL. The composite test uses OpenSSL's precomputed-digest query mode so the token binds the exact CPIE-020 commitment rather than a second hash of that commitment.
+
+The composite verifier then checks the timestamp using its strict public entry point with explicit DER root and archived CRL, verifies the archived issuer attestation and key-status history at timestamp genTime, verifies the challenge-bound witness quorum and publisher checkpoint, and verifies CPIE-022 inclusion in the same checkpoint. The complete synthetic path returned `valid` in CI run 47710299449.
