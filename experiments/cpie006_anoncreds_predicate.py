@@ -5,7 +5,9 @@ research tests. This is not a production wallet, registry or trust framework.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+from dataclasses import replace
 from secrets import token_bytes
 from typing import Any
 
@@ -90,23 +92,34 @@ def run_synthetic_age_predicate(
         expires_at=2**31 - 1,
         trusted_issuer_ids=(issuer_id,),
     )
-    # AnonCreds encodes its challenge nonce as a decimal integer string.
-    anoncreds_nonce = str(int(cpie_request.nonce_hex, 16))
-    anoncreds_request = PresentationRequest.load(
-        {
-            "nonce": anoncreds_nonce,
+    # Derive the AnonCreds decimal challenge from the complete canonical GILTS
+    # request digest. This binds the native proof challenge to verifier ID,
+    # threshold, credential type, validity window and the random request nonce.
+    def native_nonce(request) -> str:
+        digest = bytes.fromhex(request.request_digest())
+        challenge = hashlib.sha256(
+            b"GILTS-CPIE-006-ANONCREDS-CHALLENGE\\x00" + digest
+        ).digest()
+        return str(int.from_bytes(challenge, "big"))
+
+    def native_request(request):
+        return PresentationRequest.load(
+            {
+                "nonce": native_nonce(request),
             "name": "GILTS CPIE-006 synthetic age predicate",
             "version": "1.0",
             "requested_attributes": {},
-            "requested_predicates": {
-                "age_predicate": {
-                    "name": "age_years",
-                    "p_type": ">=",
-                    "p_value": threshold,
-                }
-            },
-        }
-    )
+                "requested_predicates": {
+                    "age_predicate": {
+                        "name": request.attribute_name,
+                        "p_type": request.operator,
+                        "p_value": request.threshold,
+                    }
+                },
+            }
+        )
+
+    anoncreds_request = native_request(cpie_request)
 
     credentials_to_prove = PresentCredentials()
     credentials_to_prove.add_predicates(holder_credential, "age_predicate")
@@ -125,12 +138,23 @@ def run_synthetic_age_predicate(
         {cred_def_id: cred_def},
     )
     presentation_data = presentation.to_dict()
+    # A different verifier context changes the canonical digest and therefore
+    # the native challenge. The same presentation must not verify there.
+    other_verifier_request = native_request(
+        replace(cpie_request, verifier_id=verifier_id + ".other")
+    )
+    wrong_verifier_verified = presentation.verify(
+        other_verifier_request,
+        {schema_id: schema},
+        {cred_def_id: cred_def},
+    )
     requested_proof = presentation_data.get("requested_proof", {})
     predicates = requested_proof.get("predicates", {})
 
     return {
         "verified": bool(verified),
         "predicate_referent_present": "age_predicate" in predicates,
+        "wrong_verifier_verified": bool(wrong_verifier_verified),
         "revealed_attributes": requested_proof.get("revealed_attrs", {}),
         "presentation": presentation_data,
         "request_digest": cpie_request.request_digest(),
@@ -148,6 +172,7 @@ def main() -> None:
             {
                 "verified": result["verified"],
                 "predicate_referent_present": result["predicate_referent_present"],
+                "wrong_verifier_verified": result["wrong_verifier_verified"],
                 "revealed_attributes": result["revealed_attributes"],
                 "request_digest": result["request_digest"],
                 "verifier_id": result["verifier_id"],
@@ -158,7 +183,8 @@ def main() -> None:
             sort_keys=True,
         )
     )
-    if not result["verified"] or not result["predicate_referent_present"]:
+    if (not result["verified"] or not result["predicate_referent_present"]
+            or result["wrong_verifier_verified"]):
         raise SystemExit("CPIE-006 synthetic predicate proof did not verify")
 
 
