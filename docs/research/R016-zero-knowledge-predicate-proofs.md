@@ -1,10 +1,10 @@
 # R016 — Zero-Knowledge Predicate Proofs for Privacy-Preserving Identity
 
-**Status:** Research draft; literature-backed design study. No GILTS zero-knowledge proof engine is implemented by this paper.
+**Status:** Research and experimental integration draft. A synthetic AnonCreds v1 predicate-proof flow is implemented and exercised in CI; production suitability is not established.
 
 ## Abstract
 
-This paper investigates how GILTS can verify that an identity credential satisfies a condition without disclosing the underlying attribute. Examples include proving that a credential holder meets an age threshold, is eligible for a service, or holds a valid authorization. The paper distinguishes selective disclosure from zero-knowledge predicate proofs, surveys the Hyperledger AnonCreds and W3C BBS directions, and proposes a cryptographic-engine-independent request contract for the GILTS Continuity Proof and Identity Engine (CPIE).
+This paper investigates how GILTS can verify that an identity credential satisfies a condition without disclosing the underlying attribute. It now includes a reproducible synthetic integration using the Hyperledger AnonCreds v1 Python wrapper: a holder proves an age threshold, the verifier checks the proof, and a different verifier context is rejected. Examples include proving that a credential holder meets an age threshold, is eligible for a service, or holds a valid authorization. The paper distinguishes selective disclosure from zero-knowledge predicate proofs, surveys the Hyperledger AnonCreds and W3C BBS directions, and proposes a cryptographic-engine-independent request contract for the GILTS Continuity Proof and Identity Engine (CPIE).
 
 The paper also considers DNA-laboratory attestations. It proposes that a qualified laboratory issue a narrowly scoped signed attestation after a consented sample collection and validated analysis. A proof of credential possession or predicate satisfaction does not itself establish that the sample was collected from the claimed person, that the laboratory was trustworthy, or that the underlying biological conclusion is correct.
 
@@ -28,7 +28,7 @@ Can a verifier establish that a credentialed subject satisfies a defined predica
 
 The AnonCreds v1.0 specification defines predicate requests over integer attributes with operators such as `>=`, `>`, `<=`, and `<`. Its documented example permits proving an age threshold from a date-of-birth-derived integer without disclosing the date of birth. It also describes proof properties including completeness, soundness and zero knowledge.
 
-The AnonCreds project provides a Rust implementation and language wrappers, including Python. It is the leading candidate for CPIE-006's first real predicate-proof integration, subject to a version, API, security, maintenance and interoperability review.
+The AnonCreds project provides a Rust implementation and language wrappers, including Python. GILTS now has an optional, pinned integration with the `anoncreds==0.2.3` Python wrapper. The package page identifies the wrapper as supporting credential issuance, presentation and verification; its latest listed release is 13 November 2025. PyPI lists Linux x86-64 and ARM64 wheels, but reports no provenance metadata for the release files. This is a material supply-chain limitation: the package is used only as an isolated research dependency and is not approved for production. The AnonCreds project describes itself as an incubating LFDT project with v1 implementation work and ongoing v2 work. Re-evaluate maintenance, provenance, release cadence, security policy and independent review before any deployment.
 
 ### 3.2 W3C BBS Cryptosuites
 
@@ -55,7 +55,7 @@ CPIE-006 separates five functions:
 4. **Proof verification:** verifier checks the proof, issuer trust, request binding, nonce, audience, expiry and revocation/status policy.
 5. **Continuity binding:** CPIE may bind a proof result to an authorized identity-continuity event without exposing a global identifier to every verifier.
 
-The request envelope is not itself a proof. A cryptographic backend must provide the actual soundness and zero-knowledge guarantees.
+The request envelope is not itself a proof. A cryptographic backend must provide the actual soundness and zero-knowledge guarantees. The current GILTS adapter derives the AnonCreds challenge nonce from a domain-separated hash of the canonical CPIE request digest, binding the backend challenge to the GILTS verifier ID, threshold, credential type, validity window and random nonce.
 
 ## 6. Predicate request model
 
@@ -118,25 +118,40 @@ A cryptographic proof can establish that an attestation was signed and that a cl
 
 No experiment may claim production security from unit tests alone.
 
-## 10. Limitations and open questions
+## 10. Initial experimental results
 
-- The first proof backend has not yet been integrated into GILTS.
-- The Python AnonCreds wrapper's exact API, version compatibility, platform support and maintenance posture must be tested before adoption.
+The repository's GitHub Actions run for the first native integration reported **73 tests passed**. The two backend integration tests established that:
+
+- a synthetic holder credential with age 25 can produce a genuine AnonCreds predicate presentation for `age_years >= 18`;
+- the verifier accepts the valid presentation;
+- the presentation's requested-proof structure contains the predicate referent without revealing any requested attributes;
+- a false predicate (`age_years >= 18` for a synthetic age of 16) cannot be presented;
+- reusing the presentation against a request bound to a different verifier context does not verify.
+
+These tests are synthetic and run issuer, holder and verifier roles in one process. They are not a distributed deployment, an independent audit or a formal security proof. The latest challenge-binding refinement is being re-run in CI; its result must be recorded separately before treating the newest commit as validated.
+
+## 11. Limitations and open questions
+
+- The experiment uses a single-process synthetic issuer/holder/verifier setup; independent services, key custody and network transport are not implemented.
+- Revocation, credential status freshness, one-time nonce consumption at a persistent verifier, signed request transport, and durable trust registries are not implemented.
+- The AnonCreds Python wrapper's exact API, version compatibility, platform support and maintenance posture require continued review.
 - BBS selective disclosure and integer predicate proofs solve related but different problems.
 - Revocation, trust registry, issuer governance and cross-border legal recognition remain unresolved.
 - DNA collection and interpretation require independent scientific and legal governance.
 - Privacy depends on the entire interaction, not only the proof primitive.
 
-## 11. Conclusion
+## 12. Conclusion
 
-CPIE-006 defines a direction for proving conditions without revealing their underlying values. AnonCreds is a credible first candidate because its specification explicitly supports integer predicates and its project maintains a Rust implementation with Python bindings. GILTS should first build a backend-neutral request contract, then integrate and test a mature implementation. No claim is made that GILTS has invented zero-knowledge proofs or that the current CPIE prototype already implements them.
+CPIE-006 now has a working synthetic proof-generation and verification experiment through the AnonCreds v1 backend. This is a meaningful move beyond the request-contract scaffold: a hidden integer predicate is proven and checked using an established library. The contribution under investigation is GILTS's request binding, continuity integration and privacy policy around existing proof technology—not the invention of zero-knowledge proofs or AnonCreds. Production adoption remains blocked on supply-chain review, independent cryptographic assessment, revocation/status design, multi-party architecture and governance.
 
 ## References
 
 1. Hyperledger AnonCreds Specification: https://anoncreds.github.io/anoncreds-spec/
 2. Hyperledger AnonCreds project and implementations: https://github.com/anoncreds/
 3. AnonCreds Rust implementation and wrappers: https://github.com/anoncreds/anoncreds-rs
-4. AnonCreds Python package: https://pypi.org/project/anoncreds/
-5. W3C Data Integrity BBS Cryptosuites v1.0, Candidate Recommendation Draft, 10 September 2026: https://www.w3.org/TR/2026/CRD-vc-di-bbs-20260910/
-6. W3C BBS publication history: https://www.w3.org/standards/history/vc-di-bbs/
-7. GILTS CPIE-005: ../protocols/CPIE-005.md
+4. AnonCreds Python package and release metadata (0.2.3; release files show no PyPI provenance): https://pypi.org/project/anoncreds/
+5. AnonCreds v1 Python wrapper source and demo: https://github.com/anoncreds/anoncreds-rs/tree/main/wrappers/python
+6. Hyperledger AnonCreds project status and governance: https://github.com/anoncreds/
+7. W3C Data Integrity BBS Cryptosuites v1.0, Candidate Recommendation Draft, 10 September 2026: https://www.w3.org/TR/2026/CRD-vc-di-bbs-20260910/
+8. W3C BBS publication history: https://www.w3.org/standards/history/vc-di-bbs/
+9. GILTS CPIE-005: ../protocols/CPIE-005.md
