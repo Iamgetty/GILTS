@@ -55,5 +55,6 @@ async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byte
             int(tst["serial_number"].native), tst["policy"].dotted,
             "Delegated CMS signature, TSA path, imprint and supplied revocation checks passed.")
     except Exception as exc:
+        # Preserve only the exception class in public status; never include token or certificate data.
         return TimestampValidation("timestamp_validation_failed", None, None, None,
             "Token validation failed (" + type(exc).__name__ + ").")
