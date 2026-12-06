@@ -1,5 +1,6 @@
 """GILTS synthetic identity continuity research prototype."""
 from .engine import ContinuityChain, TransitionRecord, VerificationResult
+from .anchoring import AnchorDecision, verify_witnessed_checkpoint
 from .checkpoint import Checkpoint, CheckpointDecision, CheckpointGuard, create_checkpoint, verify_checkpoint
 from .distributed import (
     KeyRotationProof, WitnessAttestation, QuorumResult,
@@ -27,6 +28,7 @@ from .privacy import (
 
 __all__ = [
     "ContinuityChain", "TransitionRecord", "VerificationResult",
+    "AnchorDecision", "verify_witnessed_checkpoint",
     "Checkpoint", "CheckpointDecision", "CheckpointGuard",
     "create_checkpoint", "verify_checkpoint",
     "KeyRotationProof", "WitnessAttestation", "QuorumResult",
