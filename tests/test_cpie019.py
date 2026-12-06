@@ -1,17 +1,16 @@
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, patch
-from asn1crypto import cms, tsp
+from asn1crypto import cms, tsp, core
 from gilts_continuity.cpie019 import validate_rfc3161_timestamp
 
 class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
     def token(self, content_type="tst_info"):
         if content_type == "tst_info":
-            info = tsp.TSTInfo({"version":"v1","policy":"1.2.3","message_imprint":{"hash_algorithm":{"algorithm":"sha256"},"hashed_message":b"x"*32},"serial_number":7,"gen_time":"20261206120000Z"})
-            payload = info.dump()
+            payload = tsp.TSTInfo({"version":"v1","policy":"1.2.3","message_imprint":{"hash_algorithm":{"algorithm":"sha256"},"hashed_message":b"x"*32},"serial_number":7,"gen_time":"20261206120000Z"})
         else:
-            payload = b"synthetic"
-        encap = cms.EncapsulatedContentInfo({"content_type": content_type, "content": payload})
+            payload = core.OctetString(b"synthetic")
+        encap = cms.ContentInfo({"content_type": content_type, "content": payload})
         sd = cms.SignedData({"version":"v1","digest_algorithms":[],"encap_content_info":encap,
             "certificates":None,"crls":None,"signer_infos":[]})
         return cms.ContentInfo({"content_type":"signed_data","content":sd}).dump()
