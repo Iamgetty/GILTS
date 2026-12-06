@@ -183,3 +183,10 @@ The composite verifier now accepts detached CPIE-021 witness attestations and ve
 CPIE-021 v1 requires all counted witnesses to attest the same publisher-signed tree head. It refuses to order different tree sizes and reports same-size root conflicts. Its current statement is a signed association between the archive commitment and checkpoint, not a Merkle inclusion proof. That limitation is explicit and must be closed before claiming that the archive is present as a leaf in the transparency tree.
 
 The integration tests use synthetic keys and a mocked CPIE-019 timestamp validator. A genuine TSA-signed token fixture remains mandatory.
+
+
+## CPIE-022 inclusion-proof integration
+
+CPIE-020 now supports a detached CPIE-022 archive inclusion proof. After the CPIE-021 witness quorum authenticates a publisher checkpoint, CPIE-020 verifies that the exact locally recomputed archive commitment appears as a domain-separated leaf in that same checkpoint. The default policy requires inclusion proof when witness verification is required. A quorum without inclusion does not produce a valid composite result.
+
+This establishes membership only. It does not establish append-only extension from an earlier checkpoint; that remains the role of a Merkle consistency proof. The archive leaf encoding and proof format are specified in R032/CPIE-022.
