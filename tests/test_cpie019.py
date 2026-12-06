@@ -38,9 +38,11 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
 
     async def test_delegates_with_fetching_disabled_and_explicit_roots(self):
         mock_status = type("Status",(),{"timestamp":datetime(2026,1,1,tzinfo=timezone.utc),"bottom_line":True})()
-        with patch("asn1crypto.x509.Certificate.load",return_value=object()), \\
-             patch("pyhanko_certvalidator.ValidationContext") as context, \\
-             patch("pyhanko.sign.validation.generic_cms.validate_tst_signed_data",new=AsyncMock(return_value=mock_status)) as validator:
+        with (
+            patch("asn1crypto.x509.Certificate.load",return_value=object()),
+            patch("pyhanko_certvalidator.ValidationContext") as context,
+            patch("pyhanko.sign.validation.generic_cms.validate_tst_signed_data",new=AsyncMock(return_value=mock_status)) as validator,
+        ):
             r = await validate_rfc3161_timestamp(token_der=self.token(), expected_imprint=b"z"*32,
                 trusted_roots_der=[b"synthetic-root"], validation_time=datetime(2026,1,2,tzinfo=timezone.utc),
                 archived_crls=[b"crl"], archived_ocsps=[b"ocsp"])
@@ -50,15 +52,17 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(context.call_args.kwargs["allow_fetching"])
         self.assertIsNotNone(context.call_args.kwargs["revinfo_policy"])
         validator.assert_awaited_once()
-        digest_provider = validator.await_args.args[2]
+        digest_provider = validator.await_args.kwargs["expected_tst_imprint"]
         self.assertTrue(callable(digest_provider))
         self.assertEqual(digest_provider("sha256"),b"z"*32)
 
     async def test_rejects_unaccepted_validator_status(self):
         mock_status = type("Status",(),{"timestamp":datetime(2026,1,1,tzinfo=timezone.utc),"bottom_line":False})()
-        with patch("asn1crypto.x509.Certificate.load",return_value=object()), \\
-             patch("pyhanko_certvalidator.ValidationContext"), \\
-             patch("pyhanko.sign.validation.generic_cms.validate_tst_signed_data",new=AsyncMock(return_value=mock_status)):
+        with (
+            patch("asn1crypto.x509.Certificate.load",return_value=object()),
+            patch("pyhanko_certvalidator.ValidationContext"),
+            patch("pyhanko.sign.validation.generic_cms.validate_tst_signed_data",new=AsyncMock(return_value=mock_status)),
+        ):
             r = await validate_rfc3161_timestamp(token_der=self.token(), expected_imprint=b"x"*32,
                 trusted_roots_der=[b"synthetic-root"], validation_time=datetime(2026,1,2,tzinfo=timezone.utc))
         self.assertEqual(r.status,"timestamp_validation_failed")
