@@ -39,7 +39,7 @@
 - [x] CPIE-015 claim-level semantic conflict classification: signed assertions and authority-bound corrections; full repository CI passed 171 tests in 9.834 seconds.
 - [ ] Formalize correction-policy versioning, correction chains/cycles, and selective evidence disclosure.
 - [x] CPIE-016 purpose-scoped signed evidence attestations, issuer-to-domain scope enforcement, expiry and coverage/diversity reporting; full repository CI passed 184 tests in 7.912 seconds.\n- [x] CPIE-017 signed issuer-key status history, provider-availability separation and historical key-status evaluation; full repository CI passed 195 tests in 11.067 seconds (run 47697331841).\n- [ ] Integrate independent RFC 3161 timestamp verification and witnessed, rollback-resistant trust-registry snapshots.
-- [x] CPIE-018 portable evidence archive manifest, required historical trust artifacts and offline package-integrity verifier; 10 synthetic tests added; latest CI pending.
+- [x] CPIE-018 portable evidence archive manifest, required historical trust artifacts and offline package-integrity verifier; full repository CI passed 205 tests in 13.493 seconds (run 47697690557).
 - [ ] Validate RFC 3161/CMS tokens, credential status and witness proofs inside archive packages.
 - [ ] Add peer discovery, anti-eclipse analysis and larger partition-healing simulations.
 - [x] CPIE-012 external witness-floor prototype and challenge-bound quorum comparison; 146-test CI passed. [ ] Production rollback resistance still requires independently protected witness state and recovery.
