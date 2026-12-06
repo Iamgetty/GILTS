@@ -197,3 +197,10 @@ This establishes membership only. It does not establish append-only extension fr
 The shared test fixture `tests/rfc3161_fixture.py` creates a local root CA, issues a TSA end-entity certificate with critical timeStamping EKU, generates a signed CRL, and obtains a genuine RFC 3161 CMS token from OpenSSL. The composite test uses OpenSSL's precomputed-digest query mode so the token binds the exact CPIE-020 commitment rather than a second hash of that commitment.
 
 The composite verifier then checks the timestamp using its strict public entry point with explicit DER root and archived CRL, verifies the archived issuer attestation and key-status history at timestamp genTime, verifies the challenge-bound witness quorum and publisher checkpoint, and verifies CPIE-022 inclusion in the same checkpoint. The complete synthetic path returned `valid` in CI run 47710299449.
+
+
+## CPIE-023 reconciliation update
+
+The full composite test now supplies two witness statements over the same archive commitment but at different publisher-signed tree sizes. CPIE-023 verifies each witness and requires a valid RFC 9162 consistency proof from the smaller checkpoint to the larger target. CPIE-022 then verifies inclusion of the exact archive commitment against that reconciled target root. The test passed as part of the 266-test full repository CI run 47710631275.
+
+CPIE-023 does not choose a larger checkpoint automatically. Same-size forks, missing proofs and non-extension are rejected. Without a consistency-proof map, CPIE-020 retains the stricter CPIE-021 same-checkpoint behavior.
