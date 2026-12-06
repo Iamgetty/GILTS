@@ -79,9 +79,14 @@ class CPIE014PartitionTests(unittest.TestCase):
             key_id="key-1", private_key=self.keys["alpha"],
         )
         result = self.merge([foreign])
-        self.assertEqual(result.status, "reconciled_linear_history")
+        self.assertEqual(result.status, "insufficient_evidence")
         self.assertEqual(len(result.events), 0)
         self.assertIn("Rejected observations: 1", result.explanation)
+
+    def test_empty_evidence_is_not_misreported_as_reconstructed(self):
+        result = self.merge([], [])
+        self.assertEqual(result.status, "insufficient_evidence")
+        self.assertEqual(result.events, ())
 
     def test_concurrent_updates_are_not_ordered_as_conflicts(self):
         root = self.event("alpha", 1)
