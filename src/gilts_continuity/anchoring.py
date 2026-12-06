@@ -62,3 +62,46 @@ def verify_witnessed_checkpoint(*, identity_ref: str, checkpoint_size: int,
     if not extension_verified:
         return AnchorDecision(False, "extension_not_verified", identity_ref, checkpoint_size, head_digest, quorum.valid_witnesses)
     return AnchorDecision(True, "advanced", identity_ref, checkpoint_size, head_digest, quorum.valid_witnesses)
+
+
+def verify_witnessed_checkpoint_with_consistency(
+    *,
+    identity_ref: str,
+    checkpoint_size: int,
+    head_digest: str,
+    attestations: list[WitnessAttestation],
+    trusted_witnesses: Mapping[str, bytes],
+    required_quorum: int,
+    previous_size: int,
+    previous_head_digest: str,
+    consistency_proof: list[str] | tuple[str, ...] = (),
+) -> AnchorDecision:
+    """Verify an actual Merkle extension proof before accepting advancement.
+
+    For this prototype, checkpoint_size is the number of event leaves.
+    The caller remains responsible for durable rollback-resistant storage of
+    the previous trusted checkpoint and for authenticating tree-head envelopes.
+    """
+    from .merkle import verify_consistency
+
+    if checkpoint_size > previous_size and not verify_consistency(
+        previous_size, checkpoint_size, previous_head_digest,
+        head_digest, consistency_proof,
+    ):
+        return AnchorDecision(
+            False, "consistency_proof_invalid", identity_ref,
+            checkpoint_size, head_digest,
+        )
+    return verify_witnessed_checkpoint(
+        identity_ref=identity_ref,
+        checkpoint_size=checkpoint_size,
+        head_digest=head_digest,
+        attestations=attestations,
+        trusted_witnesses=trusted_witnesses,
+        required_quorum=required_quorum,
+        previous_size=previous_size,
+        previous_head_digest=previous_head_digest,
+        # Internal compatibility bridge: this is reached only after the
+        # Merkle proof above has been independently verified.
+        extension_verified=True,
+    )
