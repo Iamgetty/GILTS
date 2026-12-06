@@ -35,7 +35,10 @@
 - [ ] Define lost-key versus compromised-key adjudication.
 - [x] Integrate CPIE-009 consistency verification into signed CPIE-008 checkpoint advancement through CPIE-010.
 - [x] CPIE-013 authenticated cross-domain witness observations, fresh challenge binding, same-size split-view detection and Merkle-proof-gated history extension; full repository CI passed 154 tests in 12.161 seconds.
-- [x] CPIE-014 causal evidence graph, independent domain signatures, partition-history union, missing-parent reporting, concurrent update preservation and same-domain fork detection; full repository CI passed 162 tests in 12.499 seconds.\n- [x] CPIE-015 claim-level semantic conflict classification: signed assertions and authority-bound corrections; full repository CI passed 171 tests in 9.834 seconds.\n- [ ] Formalize correction-policy versioning, correction chains/cycles, and selective evidence disclosure.\n- [x] CPIE-016 purpose-scoped signed evidence attestations, issuer-to-domain scope enforcement, expiry and coverage/diversity reporting; synthetic CI validation pending.
+- [x] CPIE-014 causal evidence graph, independent domain signatures, partition-history union, missing-parent reporting, concurrent update preservation and same-domain fork detection; full repository CI passed 162 tests in 12.499 seconds.
+- [x] CPIE-015 claim-level semantic conflict classification: signed assertions and authority-bound corrections; full repository CI passed 171 tests in 9.834 seconds.
+- [ ] Formalize correction-policy versioning, correction chains/cycles, and selective evidence disclosure.
+- [x] CPIE-016 purpose-scoped signed evidence attestations, issuer-to-domain scope enforcement, expiry and coverage/diversity reporting; synthetic CI validation pending.
 - [ ] Add peer discovery, anti-eclipse analysis and larger partition-healing simulations.
 - [x] CPIE-012 external witness-floor prototype and challenge-bound quorum comparison; 146-test CI passed. [ ] Production rollback resistance still requires independently protected witness state and recovery.
 - [ ] Benchmark rotation, recovery and evidence reconstruction.
