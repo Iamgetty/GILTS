@@ -118,9 +118,12 @@ class Cpie004ReconstructionTests(unittest.TestCase):
 
     def test_issuer_equivocation_is_excluded_from_quorum(self):
         fragments = self.complete_bundle() + [
-            self.fragment("A0", "continuity", {"state": "suspended"}, sequence=2)
+            self.fragment("A0", "continuity", {"state": "active"}, sequence=1),
+            self.fragment("A0", "continuity", {"state": "suspended"}, sequence=2),
         ]
-        report = self.report(fragments)
+        report = self.report(
+            fragments, required_quorums={"enrollment": 2, "continuity": 3}
+        )
         self.assertFalse(report.accepted)
         self.assertEqual(report.missing_types, ("continuity",))
 
