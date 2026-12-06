@@ -87,9 +87,9 @@ The current Python API is `validate_composite_evidence` in `gilts_continuity.cpi
 
 The current implementation validates archive integrity before computing the core commitment, validates the detached timestamp against that commitment, then verifies the archived issuer attestation against SHA-256 of the exact evidence bytes and evaluates key history at the accepted timestamp generation time. Missing or rejected timestamps prevent issuer-key evaluation. The archive policy ID must equal the verifier policy ID.
 
-Witness verification is not integrated. The API does not accept a caller-provided witness-success flag. Required witness policy therefore returns `witness_unconfirmed`; a supplied optional witness attachment is reported as unverified and yields `valid_with_optional_gaps`. This is intentional fail-closed behavior.
+CPIE-021 witness verification and CPIE-022 archive inclusion verification are integrated. The API does not accept a caller-provided witness-success flag. Required witness policy requires a verified same-checkpoint witness quorum and, by default, a valid inclusion proof for the exact locally computed archive commitment. Missing or invalid witness/inclusion evidence remains `witness_unconfirmed`.
 
-Synthetic integration tests mock CPIE-019 timestamp validation. They establish stage ordering and composition behavior, not real TSA signature validation. A genuine TSA-signed fixture and a cryptographic witness-bundle verifier remain acceptance requirements.
+The full-chain test uses a genuine OpenSSL-generated RFC 3161 token over the exact precomputed CPIE-020 commitment, a locally issued TSA certificate chain and archived CRL. It then verifies the issuer attestation, historical key status, CPIE-021 witness quorum and CPIE-022 inclusion proof. Full repository CI passed 259 tests in 8.857 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47710299449).
 
 
 ## 12. CPIE-021 witness integration
@@ -108,3 +108,12 @@ The old CPIE-018 optional `witness_bundle` artifact is not used by the CPIE-020 
 CPIE-020 now accepts a detached `ArchiveInclusionProof`. When a witness attestation quorum succeeds, the composite verifier compares the proof's commitment, tree size and root with the locally recomputed core archive commitment and the checkpoint authenticated by CPIE-021. Under the default policy, a required witness layer also requires this inclusion proof. A missing or mismatched proof prevents a required-witness result from becoming `valid`.
 
 CPIE-022 uses the domain-separated leaf encoding `GILTS-CPIE-022-ARCHIVE-COMMITMENT-LEAF-v1 || 0x00 || commitment_sha256_bytes` and the RFC 9162 inclusion verifier. Inclusion proves membership in one tree; it does not prove consistency with a prior tree head or truth of the underlying observation. The publisher checkpoint must still be authenticated by CPIE-021.
+
+
+## 14. Full-chain validation result
+
+A synthetic end-to-end test now exercises the strict public CPIE-019 path rather than mocking it. OpenSSL creates a local root CA, issues a TSA certificate with critical timeStamping EKU, generates a CRL and signs a genuine RFC 3161 token over the exact CPIE-020 precomputed SHA-256 commitment. The verifier receives the DER root and archived DER CRL; online fetching remains disabled and revocation information remains mandatory.
+
+The same test verifies the archived issuer attestation and historical key state, then a two-witness CPIE-021 quorum and CPIE-022 inclusion proof against the same publisher-signed checkpoint. Full repository CI passed **259 tests in 8.857 seconds** (run https://github.com/Iamgetty/GILTS/actions/runs/47710299449).
+
+The fixture's CA and keys are synthetic and generated for tests only. This does not establish public TSA accreditation, broad vendor interoperability, long-term archival renewal, real evidence truth or production readiness.
