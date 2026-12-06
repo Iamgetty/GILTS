@@ -2,7 +2,7 @@
 
 **Research identifier:** R031  
 **Protocol workstream:** CPIE-021  
-**Status:** Initial prototype implemented; CI pending  
+**Status:** Initial prototype and CPIE-020 integration implemented; 244-test repository CI passed  
 **Scope:** Synthetic witness attestations bound to portable evidence archive commitments
 
 ## Abstract
@@ -73,7 +73,7 @@ The current prototype does not include a Merkle inclusion proof linking the arch
 
 ## Measured results
 
-CI results are pending for the initial implementation. Until the workflow completes, no test-count claim is made. All tests use synthetic keys and data. No real provider, DNA, telecom, device or location observations are involved.
+Full repository CI passed **244 tests in 10.369 seconds**, including 12 CPIE-021 tests and two CPIE-020 integration tests: https://github.com/Iamgetty/GILTS/actions/runs/47707711763. All tests use synthetic keys and data. No real provider, DNA, telecom, device or location observations are involved.
 
 ## Conclusion
 
@@ -93,3 +93,8 @@ CPIE-021 provides a conservative first step for binding witness statements to po
 - RFC 9162, *Certificate Transparency Version 2.0*: https://www.rfc-editor.org/rfc/rfc9162.html
 - The Update Framework Specification: https://theupdateframework.github.io/specification/latest/
 - GILTS R021/CPIE-011, R022/CPIE-012, R023/CPIE-013 and R030/CPIE-020.
+
+
+## Integration result
+
+CPIE-021 is now called by CPIE-020 when witness attestations are supplied. The composite verifier recomputes the core archive commitment and passes that exact digest, expected purpose context, explicit witness identity scope, challenge, verification time and trust registries to CPIE-021. Required quorum failures remain `witness_unconfirmed`. Integration tests confirm a valid two-witness quorum can satisfy the required layer and a wrong archive commitment cannot.
