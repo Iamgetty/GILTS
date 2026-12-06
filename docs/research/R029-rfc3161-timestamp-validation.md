@@ -19,11 +19,16 @@ pyHanko exposes a CMS timestamp validator accepting SignedData, a pyhanko-certva
 ## Design
 The function validate_rfc3161_timestamp accepts DER token bytes, expected imprint bytes, explicit root certificates, timezone-aware validation time and optional archived CRL/OCSP material. It rejects missing roots, malformed CMS and incorrect content types. It sets allow_fetching=false and applies CertRevTrustPolicy(REQUIRE_REVINFO), then delegates CMS signature, TSA certificate path and message-imprint validation to pyHanko. The adapter constructs TimestampSignatureStatus from the validator's returned keyword arguments and accepts only a positive bottom_line result.
 
+### CPIE-019 digest algorithm profile
+The adapter now explicitly permits **SHA-256 only**. It parses the hash algorithm identifier from TSTInfo before invoking the delegated validator, rejects unsupported algorithms, and requires both the token imprint and expected imprint to be exactly 32 bytes. The pyHanko expected-imprint callback also rejects any algorithm request inconsistent with the parsed TSTInfo algorithm. This avoids an algorithm-confusion condition in which the same expected bytes could be returned regardless of the hash algorithm requested by the validator.
+
+This is a deliberately narrow initial profile, not a claim that SHA-256 is universally sufficient for all future archival periods. Algorithm agility and migration policy remain open work.
+
 ## Experiment
-Seven synthetic adapter tests cover explicit trust requirements, timezone-aware validation time, wrong CMS content type, wrong encapsulated content type, validator delegation policy, rejected validator status and empty imprint rejection. The positive-path test isolates the adapter from pyHanko's internal status-object implementation by mocking the status factory; it verifies that returned status fields are passed through and that only an accepted bottom-line result is mapped to success.
+The synthetic adapter suite covers explicit trust requirements, timezone-aware validation time, wrong CMS content type, wrong encapsulated content type, unsupported hash algorithm, wrong token digest length, wrong expected digest length, validator delegation policy, rejected validator status and empty imprint rejection. The positive-path test isolates the adapter from pyHanko's internal status-object implementation by mocking the status factory; it verifies that returned status fields are passed through and that only an accepted bottom-line result is mapped to success.
 
 ## Results
-These tests exercise adapter policy wiring and parser/error handling. The delegated cryptographic validator and status factory are mocked; no claim of successful validation of a genuine TSA token is made. A genuine TSA-signed DER fixture and adversarial interoperability tests remain required.
+These tests exercise adapter policy wiring and parser/error handling. The delegated cryptographic validator and status factory are mocked; no claim of successful validation of a genuine TSA token is made. A genuine TSA-signed DER fixture and adversarial interoperability tests remain required. The updated CI run for the algorithm-profile change is pending.
 
 ## Security and limitations
 - Trust roots must be selected by verifier policy; attacker-controlled roots defeat validation.
@@ -31,6 +36,7 @@ These tests exercise adapter policy wiring and parser/error handling. The delega
 - REQUIRE_REVINFO can reject a token when required historical revocation evidence is missing.
 - Validation time is verifier-supplied and must not be confused with the token's claimed genTime.
 - A valid timestamp establishes a trusted time assertion over a digest, not the truth of evidence or identity of a person.
+- SHA-256-only is the current protocol profile; unsupported algorithms are rejected rather than silently interpreted.
 - No independent review of pyHanko or this adapter has occurred.
 
 ## Conclusion
@@ -41,6 +47,7 @@ CPIE-019 establishes a standards-based validation boundary and explicit trust in
 2. How should archived OCSP/CRL freshness and retroactive revocation be evaluated?
 3. How should timestamp chains be renewed before algorithms become weak?
 4. Which TSA policy OIDs should be permitted for different evidence classes?
+5. What migration process should replace SHA-256 when policy or cryptanalytic developments require it?
 
 ## References
 1. Adams et al., [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161), 2001.
