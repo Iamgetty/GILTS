@@ -11,8 +11,8 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
             payload = tsp.TSTInfo({"version":"v1","policy":"1.2.3","message_imprint":{"hash_algorithm":{"algorithm":"sha256"},"hashed_message":b"x"*32},"serial_number":7,"gen_time":"20261206120000Z"})
         else:
             payload = core.OctetString(b"synthetic")
-        encap = cms.ContentInfo({"content_type": content_type, "content": payload})
-        sd = cms.SignedData({"version":"v1","digest_algorithms":[],"encap_content_info":encap,
+        encap = cms.EncapsulatedContentInfo({"content_type": content_type, "content": payload})
+        sd = cms.SignedData({"version":"v3","digest_algorithms":[],"encap_content_info":encap,
             "certificates":None,"crls":None,"signer_infos":[]})
         return cms.ContentInfo({"content_type":"signed_data","content":sd}).dump()
 
