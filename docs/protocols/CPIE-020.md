@@ -79,3 +79,14 @@ The CPIE-020 core archive MUST be created and signed before a timestamp token is
 The commitment MUST bind the canonical core-manifest transcript and exact core-archive signature bytes using the domain separator GILTS-CPIE-020-ARCHIVE-COMMITMENT-v1 followed by a zero byte. The timestamp token is detached and generated only after the commitment exists. This prevents the token digest from changing the manifest signature that is itself being timestamped.
 
 Detached witness evidence MUST independently authenticate the same commitment and identity/purpose scope. An outer package index may hash attachments for transport integrity, but MUST NOT be included in the core commitment. This section supersedes any interpretation that the timestamp token can be an artifact inside the signed core manifest.
+
+
+## 11. Implemented prototype behavior
+
+The current Python API is `validate_composite_evidence` in `gilts_continuity.cpie020`. Its public policy/report records are `CompositePolicy`, `ComponentResult` and `CompositeValidationReport`. Canonical JSON helpers encode/decode the archived CPIE-016 attestation and CPIE-017 key-status history. Decoders reject duplicate JSON members, missing/extra schema fields and incorrect primitive types.
+
+The current implementation validates archive integrity before computing the core commitment, validates the detached timestamp against that commitment, then verifies the archived issuer attestation against SHA-256 of the exact evidence bytes and evaluates key history at the accepted timestamp generation time. Missing or rejected timestamps prevent issuer-key evaluation. The archive policy ID must equal the verifier policy ID.
+
+Witness verification is not integrated. The API does not accept a caller-provided witness-success flag. Required witness policy therefore returns `witness_unconfirmed`; a supplied optional witness attachment is reported as unverified and yields `valid_with_optional_gaps`. This is intentional fail-closed behavior.
+
+Synthetic integration tests mock CPIE-019 timestamp validation. They establish stage ordering and composition behavior, not real TSA signature validation. A genuine TSA-signed fixture and a cryptographic witness-bundle verifier remain acceptance requirements.
