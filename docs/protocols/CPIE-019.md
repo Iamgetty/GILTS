@@ -1,7 +1,7 @@
 # CPIE-019 — RFC 3161 Timestamp Token Validation Adapter
 
 **Version:** 0.2  
-**Status:** adapter implementation; genuine TSA-signed fixture pending
+**Status:** adapter implementation; genuine OpenSSL TSA token, TSA chain and archived CRL validated in CI
 
 ## Inputs
 DER RFC 3161 CMS TimeStampToken; expected message-imprint digest; explicit trusted TSA root certificates (DER); verifier-selected timezone-aware validation time; optional archived CRLs and OCSP responses.
@@ -26,3 +26,10 @@ Success means the delegated validator accepted the token for the expected SHA-25
 
 ## Limitations
 Unit tests mock the delegated cryptographic validator and the status-object factory. Genuine TSA-signed DER fixtures, certificate/revocation interoperability tests, archival renewal and algorithm-deprecation handling remain required. SHA-256-only is a deliberately narrow profile and must be revisited through an explicit versioned migration, not by silently accepting new algorithms.
+
+
+## Genuine fixture
+
+The test suite creates a synthetic root CA, issues a TSA certificate with critical timeStamping EKU, creates a CRL, and generates a genuine RFC 3161 CMS TimeStampToken using OpenSSL. The public validator verifies the positive token using explicit DER trust roots and archived DER CRL with `REQUIRE_REVINFO`; no network fetching is enabled. A separate negative test supplies a mismatched expected imprint and must fail.
+
+Validation evidence: 260 full-repository tests passed in 14.902 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47710050916). This is a controlled synthetic CA fixture, not production TSA accreditation or broad interoperability proof.
