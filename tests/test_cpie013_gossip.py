@@ -108,6 +108,18 @@ class CPIE013GossipTests(unittest.TestCase):
         )
         self.assertEqual(result.status, "insufficient_evidence")
 
+    def test_fork_is_detected_even_when_other_checkpoint_sizes_are_present(self):
+        older = self.head([b"a", b"b"])
+        fork_a = self.head([b"a", b"x", b"y"])
+        fork_b = self.head([b"a", b"m", b"n"])
+        result = self.reconcile([
+            self.observation("peer-0", older),
+            self.observation("peer-1", fork_a),
+            self.observation("peer-2", fork_b),
+        ])
+        self.assertEqual(result.status, "authenticated_fork")
+        self.assertEqual(len(result.observations), 3)
+
     def test_larger_checkpoint_is_not_automatically_selected(self):
         old = [b"a", b"b"]
         new = old + [b"c"]
