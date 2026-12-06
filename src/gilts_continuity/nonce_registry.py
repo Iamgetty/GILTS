@@ -26,9 +26,9 @@ class NonceRegistry:
     def _key(request: PredicateRequest) -> str:
         nonce = bytes.fromhex(request.nonce_hex)
         payload = (
-            b"GILTS-CPIE-006-NONCE-REGISTRY\\x00"
+            b"GILTS-CPIE-006-NONCE-REGISTRY\x00"
             + request.verifier_id.encode("utf-8")
-            + b"\\x00"
+            + b"\x00"
             + nonce
         )
         return hashlib.sha256(payload).hexdigest()
