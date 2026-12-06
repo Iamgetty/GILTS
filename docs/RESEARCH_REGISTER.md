@@ -1,6 +1,6 @@
 # GILTS Research Register
 
-This register is the canonical index. Conversation-derived drafts are not peer-reviewed, independently validated or publication-ready.
+This register is the canonical index for R001–R032. Conversation-derived drafts are not peer-reviewed, independently validated or publication-ready.
 
 | ID | Working title | Status |
 |---|---|---|
