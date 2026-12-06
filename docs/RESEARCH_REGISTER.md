@@ -15,6 +15,7 @@ This register is the canonical index. A conversation-derived draft is not peer-r
 | R009 | Identity Reconstruction Without a Central Identity Record | Proposed research; not completed |
 | R010 | Continuity Proof Protocol and Existing Standards | Initial source-backed research note |
 | R011 | Checkpoint Freshness, Rollback and Fork Detection | Prototype design note; distributed analysis pending |
+| R012 | Identity Continuity Across Independent Systems | CPIE-002 draft; synthetic primitives implemented; CI pending |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
