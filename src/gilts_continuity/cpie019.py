@@ -45,6 +45,9 @@ async def _validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byt
         return TimestampValidation("invalid_expected_imprint", None, None, None, "Expected imprint must be non-empty bytes.")
     if not isinstance(validation_time, datetime) or validation_time.tzinfo is None:
         return TimestampValidation("invalid_validation_time", None, None, None, "Validation time must be timezone-aware.")
+    if _revinfo_policy_name not in {"require", "no-revocation-test-only"}:
+        return TimestampValidation("invalid_validation_policy", None, None, None,
+            "Unsupported internal timestamp validation policy.")
     roots = tuple(trusted_roots_der)
     if not roots:
         return TimestampValidation("missing_trust_anchors", None, None, None, "Explicit TSA trust anchors are required.")
