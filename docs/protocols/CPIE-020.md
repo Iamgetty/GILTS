@@ -101,3 +101,10 @@ The verifier compares the witness-attested archive commitment to the locally rec
 CPIE-021 v1 currently requires every counted witness to sign the same publisher-authenticated tree head. Same-size conflicting roots are reported as a fork; differing checkpoint sizes are not ordered without a consistency proof. CPIE-021 v1 is an attestation binding, not a Merkle inclusion proof: it does not prove that the archive commitment is a leaf in the publisher's tree.
 
 The old CPIE-018 optional `witness_bundle` artifact is not used by the CPIE-020 core profile. Witness statements are detached inputs. The composite verifier does not accept a caller-provided witness-success boolean.
+
+
+## 13. CPIE-022 archive inclusion requirement
+
+CPIE-020 now accepts a detached `ArchiveInclusionProof`. When a witness attestation quorum succeeds, the composite verifier compares the proof's commitment, tree size and root with the locally recomputed core archive commitment and the checkpoint authenticated by CPIE-021. Under the default policy, a required witness layer also requires this inclusion proof. A missing or mismatched proof prevents a required-witness result from becoming `valid`.
+
+CPIE-022 uses the domain-separated leaf encoding `GILTS-CPIE-022-ARCHIVE-COMMITMENT-LEAF-v1 || 0x00 || commitment_sha256_bytes` and the RFC 9162 inclusion verifier. Inclusion proves membership in one tree; it does not prove consistency with a prior tree head or truth of the underlying observation. The publisher checkpoint must still be authenticated by CPIE-021.
