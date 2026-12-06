@@ -138,6 +138,14 @@ def reconcile_observations(
             "same_authenticated_head", expected_identity_ref, heads,
             "Peers report the same authenticated checkpoint.",
         )
+    roots_by_size: dict[int, set[str]] = {}
+    for head in heads:
+        roots_by_size.setdefault(head.tree_size, set()).add(head.root_digest.lower())
+    if any(len(roots) > 1 for roots in roots_by_size.values()):
+        return ReconciliationDecision(
+            "authenticated_fork", expected_identity_ref, heads,
+            "At least one checkpoint size contains conflicting publisher-signed roots; all observed views are retained.",
+        )
     if len(sizes) > 2:
         return ReconciliationDecision(
             "insufficient_evidence", expected_identity_ref, heads,
