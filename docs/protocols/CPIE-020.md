@@ -1,0 +1,72 @@
+# CPIE-020 — Composite Offline Evidence Validation
+
+**Status:** Design draft; implementation and end-to-end fixture pending  
+**Research paper:** R030  
+**Protocol version:** 0.1-draft
+
+## 1. Purpose
+
+CPIE-020 composes independent GILTS verifiers into one offline report. It MUST preserve component outcomes and MUST NOT equate cryptographic validity with real-world evidence truth.
+
+## 2. Inputs
+
+- CPIE-018 EvidenceArchive.
+- Trusted archive-signer key registry.
+- CPIE-019 timestamp validation inputs: explicit TSA trust roots, validation time and archived revocation material.
+- CPIE-017 issuer-key status events and registry verification keys.
+- Optional independently verified witness decision.
+- Versioned policy specifying mandatory layers, trust registries, algorithms, freshness and scope.
+
+Missing mandatory input MUST produce incomplete, untrusted_time or witness_unconfirmed as appropriate, not success.
+
+## 3. Archive commitment
+
+The archive commitment MUST be deterministic, domain-separated and versioned. It MUST bind the canonical archive manifest transcript and archive signature. Artifact bytes are bound through manifest artifact digests. The timestamp token MUST NOT be included in its own commitment.
+
+The expected RFC 3161 message imprint MUST be calculated locally from this commitment using the digest algorithm declared by the timestamp token, subject to algorithm policy. A token for a different archive commitment MUST fail.
+
+## 4. Validation order
+
+1. Verify archive manifest signature, format, required roles and artifact digests.
+2. Compute archive commitment.
+3. Validate RFC 3161 token against that commitment with explicit TSA roots and local revocation evidence; network fetching MUST remain disabled.
+4. Obtain signing time only from accepted timestamp validation.
+5. Verify issuer-key status history at that signing time.
+6. Verify optional/required witness material independently and compare its commitment, identity scope and policy scope.
+7. Generate a deterministic component report and aggregate status.
+
+A later stage MUST NOT convert a failed earlier stage into success.
+
+## 5. Aggregate statuses
+
+valid, invalid, incomplete, historically_ambiguous, untrusted_time, witness_unconfirmed, policy_rejected, valid_with_optional_gaps.
+
+The report MUST include each component status, verified commitment, policy identifier, validation time, warnings, missing roles and rejected artifacts. It MUST retain native component results.
+
+## 6. Security requirements
+
+- Explicit trust anchors for every signer domain.
+- No implicit operating-system trust fallback.
+- No online fetching during offline validation.
+- Hard-fail revocation when policy requires revocation evidence.
+- Identity, purpose, issuer, TSA and witness scope checks.
+- Domain-separated canonical transcripts.
+- Strict format and policy version handling.
+- No automatic majority winner for contradictory witness histories.
+- No claim that signature, timestamp or witness quorum proves observation truth.
+
+## 7. Determinism
+
+Identical archive bytes, trust inputs, policy and validation time SHOULD produce byte-for-byte equivalent normalized reports. Nondeterministic diagnostics MUST be excluded from the canonical report transcript.
+
+## 8. Test requirements
+
+Tests MUST cover all component success and failure states, wrong archive imprint, timestamp absence, key compromise chronology, missing historical records, witness mismatch, policy downgrade, offline operation and deterministic report generation. At least one genuine TSA-signed token fixture MUST verify CMS signature, TSA certificate path, timestamping EKU, imprint and archived revocation material before the protocol can be considered end-to-end validated.
+
+## 9. Non-goals
+
+CPIE-020 does not determine evidence truth, human identity, DNA match, device ownership, location truth, telecom event truth, legal admissibility or global consensus. It does not create production-grade rollback resistance or independent trust governance.
+
+## 10. Implementation status
+
+Design only. CPIE-018, CPIE-017 and CPIE-019 remain independently implemented prototypes. Composition code, commitment helper, composite tests and genuine TSA fixture remain pending.
