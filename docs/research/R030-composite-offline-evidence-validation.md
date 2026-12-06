@@ -1,0 +1,135 @@
+# R030 — Composite Offline Validation of Portable Identity Evidence
+
+**Research identifier:** R030  
+**Protocol workstream:** CPIE-020  
+**Status:** Design specification and implementation plan; not yet experimentally validated  
+**Scope:** Synthetic, offline verification of an archived evidence package and its historical trust context
+
+## Abstract
+
+GILTS has separate prototypes for archive integrity (CPIE-018), RFC 3161 timestamp-token validation (CPIE-019), historical issuer-key status evaluation (CPIE-017), and witnessed checkpoint mechanisms. Separate successful checks are not automatically a coherent validation result: each check has a different subject, trust assumption and failure mode. This paper specifies a conservative composition layer that reports those dimensions independently and derives an overall outcome without treating a valid signature, timestamp, archive manifest or witness quorum as proof that the underlying observation is true.
+
+## Research question
+
+Can GILTS combine offline archive-integrity, timestamp, issuer-key-history and independently supplied witness-verification results into one reproducible report that preserves missing evidence, trust ambiguity and contradictions rather than silently converting them into success?
+
+## Definitions
+
+- **Package integrity:** whether archive signature and artifact digests match the trusted archive signer and declared manifest.
+- **Timestamp validity:** whether an RFC 3161 token validates under explicit trust anchors, at a defined validation time, against the exact archive commitment digest.
+- **Issuer-key history:** whether the supplied authenticated status-event chain establishes the issuer key's status at the timestamped signing time.
+- **Witness validation:** whether an independently evaluated witness/checkpoint result supports the exact archive commitment under an explicit witness trust policy.
+- **Evidence truth:** whether the underlying biological, communication, location or device observation accurately describes the real world. CPIE-020 does not establish this.
+- **Composite report:** a structured set of independent component outcomes and a conservative aggregate status.
+
+## Related work and existing components
+
+CPIE-020 composes existing GILTS work rather than claiming to invent its cryptographic primitives:
+- CPIE-017: signed issuer-key status histories and time-scoped historical evaluation.
+- CPIE-018: signed archive manifest and offline artifact-integrity checking.
+- CPIE-019: pyHanko-backed RFC 3161 token validation with explicit roots and network fetching disabled.
+- CPIE-008/010/011/012/013: witnessed checkpoints, Merkle consistency, signed tree heads, witness floors and gossip observations.
+- RFC 3161 defines timestamp tokens and timestamp message imprints. The timestamp proves a digest existed by a time asserted by the TSA, subject to trust validation; it does not prove the truth of the committed evidence.
+- RFC 9162 defines transparency-tree hashing and consistency proofs; it does not itself define a complete global witness-consensus system.
+
+## Hypotheses
+
+1. A typed composition layer can preserve the result of each verifier without conflating their trust semantics.
+2. A single aggregate valid outcome should require every mandatory layer to pass under explicit policy.
+3. Missing, ambiguous and contradictory evidence should remain distinguishable from cryptographic invalidity.
+4. The verifier can operate offline when all required artifacts, trust anchors, revocation material and witness evidence are packaged locally.
+5. The composite report can be deterministic for identical package bytes, trust configuration, policy and validation time.
+
+## Proposed model
+
+The verifier consumes:
+1. An EvidenceArchive and trusted archive-signer keys.
+2. Explicit TSA trust roots, archived CRLs/OCSP material, a timezone-aware validation time and a policy-defined expected archive commitment imprint.
+3. The issuer's signed key-status history, registry verification keys and the signing time obtained only from an accepted timestamp result.
+4. An optional, separately verified witness decision tied to the same archive commitment.
+5. A versioned policy defining required layers, accepted TSA roots, issuer registry trust, witness quorum and freshness thresholds.
+
+### Binding rule
+
+The timestamp must cover a stable commitment to the archive, not merely a detached evidence payload whose surrounding manifest can later be changed. The commitment definition must be versioned and domain-separated. It should bind the archive manifest transcript and archive signature; artifact bytes are already bound by manifest digests. CPIE-020 implementation must add a public canonical commitment helper and test that any change to the manifest, signature or artifact changes the commitment.
+
+The expected timestamp imprint is computed locally from this archive commitment. The timestamp token itself is not included in the commitment, avoiding a circular digest.
+
+### Validation sequence
+
+1. Validate archive format, manifest signature, required artifact roles and artifact digests.
+2. Compute the archive commitment only after archive integrity is established.
+3. If timestamp is required, validate the RFC 3161 token against the commitment digest using explicit trust anchors and offline revocation material. Reject missing, invalid or ambiguous timestamp evidence as distinct states.
+4. Extract the claimed signing time only from a successfully validated timestamp token.
+5. Verify the issuer-key history and evaluate the issuer key at that signing time. Do not substitute archive creation time, local wall-clock time or an unsigned genTime.
+6. Verify witness evidence independently and confirm that it commits to the same archive commitment and identity/purpose scope.
+7. Produce a component-by-component report and derive the aggregate outcome from policy.
+
+## Aggregate outcome vocabulary
+
+- valid: every required component is valid and bound to the same archive commitment and policy scope.
+- invalid: cryptographic integrity, signature, imprint, scope or required trust check definitively fails.
+- incomplete: required artifacts or required verifier inputs are absent.
+- historically_ambiguous: key compromise time, trust-history chronology or conflicting historical records prevent a reliable conclusion.
+- untrusted_time: no acceptable trusted timestamp exists where policy requires one.
+- witness_unconfirmed: witness proof is required but absent, stale, conflicting or insufficient.
+- policy_rejected: cryptographic checks may pass, but the selected policy does not accept the issuer, TSA, algorithm, evidence category or witness set.
+- valid_with_optional_gaps: all mandatory checks pass but optional evidence layers are absent; this status must never be mapped to valid without policy explicitly making those layers optional.
+
+The report must retain each layer's native status and explanation. An aggregate status must not erase a lower-level failure or ambiguity.
+
+## Threat model and security analysis
+
+Threats include archive substitution, manifest tampering, timestamp-token substitution, wrong-imprint reuse, TSA certificate compromise, missing or stale revocation material, issuer-key compromise, fabricated key-status chronology, witness equivocation, witness rollback, identity-scope confusion, policy downgrade and inconsistent validation times.
+
+Mitigations include domain-separated archive commitments, explicit roots, network fetching disabled, timestamp-to-commitment binding, signed historical key-status events, strict identity/purpose scope matching, independently verified witness inputs and a versioned policy identifier.
+
+Residual assumptions include trust-anchor correctness, archive signer enrollment, TSA trust governance, registry-key custody, witness independence, availability and integrity of archived revocation material, and correct local validation time. Distinct witness IDs do not prove independent administration. A trusted timestamp does not prove observation truth.
+
+## Experiment design
+
+Synthetic test matrix:
+- valid archive + valid timestamp + active issuer key + matching witness quorum;
+- changed artifact, manifest or archive signature;
+- timestamp for a different digest;
+- timestamp missing while required;
+- timestamp token malformed or untrusted;
+- missing CRL/OCSP under hard-fail policy;
+- issuer key active, retired, compromised before signing, compromised after signing, unknown compromise time and conflicting status events;
+- missing, stale, forked or wrong-scope witness evidence;
+- witness evidence for a different archive commitment;
+- policy downgrade and unsupported policy version;
+- offline execution with network access disabled;
+- repeat validation under identical inputs for deterministic report equality.
+
+A genuine TSA-signed fixture is required before claiming end-to-end cryptographic validation. Mocked validator tests are useful for composition and control-flow testing only.
+
+## Privacy and data minimization
+
+The verifier should process only the archive artifacts and trust metadata required by policy. It should not ingest raw DNA, voice recordings, precise location histories or device contents unless a separate lawful and consented evidence pipeline explicitly requires them. Reports should expose evidence identifiers and commitments rather than raw observations. Linkage references must be purpose-scoped and must not be treated as proof that two evidence domains concern the same person without an authorized linkage process.
+
+## Limitations
+
+This design does not provide global consensus, automatic conflict adjudication, a secure hardware root, rollback-proof local storage, proof of biological identity, location truth, telecom truth, device-owner attribution or legal admissibility. It does not claim novel timestamping, PKI, Merkle trees, Ed25519, witness quorums or credential formats. No implementation or CI result is claimed by this design note.
+
+## Conclusion
+
+CPIE-020 should be a conservative verifier orchestrator, not a new trust oracle. Its value is the explicit composition and preservation of independent evidence dimensions, especially when historical evidence survives the original provider. The core research test is whether the verifier can refuse false certainty under missing, stale, contradictory and compromised trust material.
+
+## Open questions
+
+1. Should timestamp commitment bind the exact archive signature bytes as well as the manifest transcript? This proposal says yes.
+2. What policy format should be canonical and signed?
+3. Which timestamp algorithms and TSA certificate profiles should be accepted?
+4. How are archived CRLs/OCSP freshness and historical validity evaluated without network access?
+5. How are witness observations bound to archive commitment and identity/purpose scope?
+6. How should multiple valid but conflicting witness histories be reported without automatic winner selection?
+7. Which independent trust anchors should govern archive signers, TSAs, issuer registries and witnesses?
+
+## References
+
+- Adams, C. et al., RFC 3161, Internet X.509 Public Key Infrastructure Time-Stamp Protocol (TSP), IETF.
+- RFC 5816, ESSCertIDv2 Update to RFC 3161.
+- RFC 9162, Certificate Transparency Version 2.0, IETF.
+- pyHanko v0.37.0 API documentation, validate_tst_signed_data and TimestampSignatureStatus.
+- GILTS internal research: R027/CPIE-017, R028/CPIE-018, R029/CPIE-019.
