@@ -1,6 +1,6 @@
 # CPIE-014 — Causal Evidence Graph and Partition Reconciliation
 
-**Status:** v0.1 synthetic research prototype; CI validation pending.
+**Status:** v0.1 synthetic research prototype; full repository CI passed 162 tests in 12.499 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47693762145).
 
 ## Event envelope
 
