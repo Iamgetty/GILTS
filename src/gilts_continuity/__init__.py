@@ -17,6 +17,7 @@ from .reconstruction import (
     digest_claim, create_evidence_fragment, reconstruct_evidence,
 )
 from .predicate import PredicateRequest, make_predicate_request
+from .nonce_registry import NonceRegistry, NonceReplayError
 from .privacy import (
     SelectiveCredential, ClaimDisclosure, SelectivePresentation, PresentationResult,
     derive_contextual_reference, issue_selective_credential,
@@ -38,6 +39,7 @@ __all__ = [
     "digest_claim", "create_evidence_fragment", "reconstruct_evidence",
     "SelectiveCredential", "ClaimDisclosure", "SelectivePresentation", "PresentationResult",
     "PredicateRequest", "make_predicate_request",
+    "NonceRegistry", "NonceReplayError",
     "derive_contextual_reference", "issue_selective_credential",
     "create_selective_presentation", "verify_selective_presentation",
 ]
