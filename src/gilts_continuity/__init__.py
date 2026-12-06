@@ -1,6 +1,6 @@
 """GILTS synthetic identity continuity research prototype."""
 from .engine import ContinuityChain, TransitionRecord, VerificationResult
-from .anchoring import AnchorDecision, verify_witnessed_checkpoint, verify_witnessed_checkpoint_with_consistency
+from .anchoring import AnchorDecision, verify_witnessed_checkpoint, verify_witnessed_checkpoint_with_consistency, verify_authenticated_witnessed_checkpoint
 from .merkle import leaf_hash, tree_hash, consistency_proof, verify_consistency
 from .tree_head import SignedTreeHead, create_signed_tree_head, verify_signed_tree_head
 from .checkpoint import Checkpoint, CheckpointDecision, CheckpointGuard, create_checkpoint, verify_checkpoint
@@ -30,7 +30,7 @@ from .privacy import (
 
 __all__ = [
     "ContinuityChain", "TransitionRecord", "VerificationResult",
-    "AnchorDecision", "verify_witnessed_checkpoint", "verify_witnessed_checkpoint_with_consistency",
+    "AnchorDecision", "verify_witnessed_checkpoint", "verify_witnessed_checkpoint_with_consistency", "verify_authenticated_witnessed_checkpoint",
     "leaf_hash", "tree_hash", "consistency_proof", "verify_consistency",
     "SignedTreeHead", "create_signed_tree_head", "verify_signed_tree_head",
     "Checkpoint", "CheckpointDecision", "CheckpointGuard",
