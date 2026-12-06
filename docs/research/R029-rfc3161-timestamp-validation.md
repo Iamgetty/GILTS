@@ -54,3 +54,12 @@ CPIE-019 establishes a standards-based validation boundary and explicit trust in
 2. Santesson & Pope, [RFC 5816](https://www.rfc-editor.org/rfc/rfc5816), 2010.
 3. pyHanko, [CMS timestamp validation API](https://docs.pyhanko.eu/en/v0.37.0/api-docs/pyhanko.sign.validation.html).
 4. pyHanko, [ValidationContext API](https://docs.pyhanko.eu/en/v0.37.0/api-docs/pyhanko_certvalidator.html).
+
+
+## Genuine cryptographic fixture result
+
+The test suite now creates a private synthetic root CA and a TSA end-entity certificate with critical `timeStamping` EKU using the OpenSSL CLI. It generates a locally signed CRL, obtains an RFC 3161 TimeStampToken from OpenSSL, converts trust material to DER, and validates the token through the public CPIE-019 entry point. The validator uses explicit root trust, archived CRL material, `REQUIRE_REVINFO` and `allow_fetching=False`.
+
+The end-to-end fixture verifies a positive token and rejects a token when the verifier supplies a different expected imprint. Full repository CI passed **260 tests in 14.902 seconds** on run https://github.com/Iamgetty/GILTS/actions/runs/47710050916. A subsequent cleanup that removed the private test-only no-revocation path passed **260 tests in 9.826 seconds** on run https://github.com/Iamgetty/GILTS/actions/runs/47710068407.
+
+These are locally generated synthetic test certificates and evidence bytes, not a public TSA service or independent CA. The test establishes interoperability with OpenSSL and pyHanko for this controlled profile; it does not establish broad interoperability across commercial TSAs, historical archival revocation, certificate rollover or long-term renewal.
