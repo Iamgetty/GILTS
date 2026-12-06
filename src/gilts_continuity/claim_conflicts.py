@@ -92,16 +92,21 @@ def verify_claim_assertion(assertion, trusted_issuer_keys: Mapping[tuple[str, st
 
 def reconcile_claims(assertions: Sequence[ClaimAssertion], trusted_issuer_keys: Mapping[tuple[str, str], bytes], correction_authorities: Mapping[str, frozenset[str] | set[str]], *, expected_identity_ref):
     """Classify claim conflicts; correction_authorities maps claim type to permitted issuer IDs."""
-    groups = defaultdict(list)
+    groups = defaultdict(dict)
     rejected = []
     for assertion in assertions:
         if not verify_claim_assertion(assertion, trusted_issuer_keys, expected_identity_ref=expected_identity_ref):
             rejected.append(assertion.assertion_id if isinstance(assertion, ClaimAssertion) else "<malformed>")
             continue
-        groups[(assertion.subject_ref, assertion.claim_type)].append(assertion)
+        slot = (assertion.subject_ref, assertion.claim_type)
+        previous = groups[slot].get(assertion.assertion_id)
+        if previous is not None and previous != assertion:
+            rejected.append(assertion.assertion_id)
+            continue
+        groups[slot][assertion.assertion_id] = assertion
     results = []
-    for (subject_ref, claim_type), received in sorted(groups.items()):
-        received = sorted(received, key=lambda item: item.assertion_id)
+    for (subject_ref, claim_type), assertion_map in sorted(groups.items()):
+        received = sorted(assertion_map.values(), key=lambda item: item.assertion_id)
         by_id = {item.assertion_id: item for item in received}
         corrections = []
         superseded = set()
