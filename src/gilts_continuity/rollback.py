@@ -6,7 +6,7 @@ are explicit trust assumptions, not cryptographic guarantees.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass\nfrom contextlib import closing
 import base64
 import json
 import sqlite3
@@ -69,7 +69,7 @@ class WitnessFloorStore:
         self.database = str(database)
         self.witness_id = witness_id
         self.private_key = private_key
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("""
                 CREATE TABLE IF NOT EXISTS witness_floors (
                     identity_ref TEXT PRIMARY KEY,
