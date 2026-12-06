@@ -27,6 +27,7 @@ async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byte
     try:
         from asn1crypto import cms, x509
         from pyhanko_certvalidator import ValidationContext
+        from pyhanko_certvalidator.policy_decl import CertRevTrustPolicy, REQUIRE_REVINFO
         from pyhanko.sign.validation.generic_cms import validate_tst_signed_data
     except ImportError:
         return TimestampValidation("validator_unavailable", None, None, None, "Install the archival optional dependency.")
@@ -40,7 +41,7 @@ async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byte
         trust_roots = [x509.Certificate.load(cert) for cert in roots]
         context = ValidationContext(trust_roots=trust_roots, moment=validation_time,
             allow_fetching=False, crls=list(archived_crls), ocsps=list(archived_ocsps),
-            revocation_mode="hard-fail")
+            revinfo_policy=CertRevTrustPolicy(REQUIRE_REVINFO))
         status = await validate_tst_signed_data(sd, context, expected_tst_imprint=expected_imprint)
         tst = sd["encap_content_info"]["content"]
         return TimestampValidation("timestamp_validated", status.timestamp,
