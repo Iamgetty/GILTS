@@ -12,7 +12,7 @@ from .recovery import (
     create_recovery_approval, create_recovery_certificate,
     verify_recovery_certificate,
 )
-from .reconstruction import (
+from .privacy import (\n    SelectiveCredential, ClaimDisclosure, SelectivePresentation, PresentationResult,\n    derive_contextual_reference, issue_selective_credential,\n    create_selective_presentation, verify_selective_presentation,\n)\nfrom .reconstruction import (
     EvidenceFragment, ReconstructedClaim, ReconstructionReport,
     digest_claim, create_evidence_fragment, reconstruct_evidence,
 )
@@ -28,6 +28,6 @@ __all__ = [
     "RecoveryApproval", "RecoveryCertificate", "public_key_fingerprint",
     "create_recovery_approval", "create_recovery_certificate",
     "verify_recovery_certificate",
-    "EvidenceFragment", "ReconstructedClaim", "ReconstructionReport",
+    "SelectiveCredential", "ClaimDisclosure", "SelectivePresentation", "PresentationResult",\n    "derive_contextual_reference", "issue_selective_credential",\n    "create_selective_presentation", "verify_selective_presentation",\n    "EvidenceFragment", "ReconstructedClaim", "ReconstructionReport",
     "digest_claim", "create_evidence_fragment", "reconstruct_evidence",
 ]
