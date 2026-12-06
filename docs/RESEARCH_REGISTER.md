@@ -33,8 +33,8 @@ This register is the canonical index. Conversation-derived drafts are not peer-r
 | R027 | Evidence Survival Beyond the Lifetime of Its Original Source | CPIE-017 signed key-status history and historical evaluation prototype; full repository CI passed 195 tests in 11.067 seconds; synthetic only |
 | R028 | Portable Evidence Preservation and Offline Verification | CPIE-018 signed archive manifest and artifact-integrity verifier; full repository CI passed 205 tests in 13.493 seconds; synthetic only |
 | R029 | RFC 3161 Timestamp Token Validation for Portable Evidence | CPIE-019 SHA-256-only imprint profile; unsupported algorithms and incorrect digest lengths rejected; 218-test repository CI passed before CPIE-020 integration; genuine TSA token fixture pending |
-| R030 | Composite Offline Validation of Portable Identity Evidence | CPIE-020 composite orchestrator implemented; 229-test repository CI passed in 14.023 seconds; timestamp validator mocked; CPIE-021 integration and genuine TSA fixture pending |
-| R031 | Cryptographically Bound Witness Evidence for Composite Identity Archives | CPIE-021 initial challenge-bound witness attestation and quorum verifier implemented; CI pending; no Merkle inclusion proof or CPIE-020 integration yet |
+| R030 | Composite Offline Validation of Portable Identity Evidence | CPIE-020 composite orchestrator and CPIE-021 witness integration implemented; latest integrated CI pending; timestamp validator mocked; genuine TSA fixture pending |
+| R031 | Cryptographically Bound Witness Evidence for Composite Identity Archives | CPIE-021 challenge-bound witness attestation and quorum verifier integrated into CPIE-020; latest CI pending; Merkle inclusion proof and checkpoint consistency integration remain open |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
