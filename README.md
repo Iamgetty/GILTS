@@ -8,7 +8,7 @@ GILTS is an independent research and software project investigating privacy-pres
 
 ## Start here
 - [Project charter](docs/PROJECT_CHARTER.md)
-- [Research register R001–R010](docs/RESEARCH_REGISTER.md)
+- [Research register R001–R011](docs/RESEARCH_REGISTER.md)
 - [Proposed architecture](docs/ARCHITECTURE.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Roadmap](docs/ROADMAP.md)
@@ -25,7 +25,7 @@ python -m unittest discover -s tests -v
 python experiments/continuity_benchmark.py
 ```
 
-The prototype uses synthetic data, Ed25519 signatures and SHA-256 linked records. It does not collect DNA, access telecom networks, locate people or identify people touching devices. The verifier must receive an independently enrolled trusted public key; a key embedded in an untrusted record is not proof of real-world identity.
+The prototype uses synthetic data, Ed25519 signatures, SHA-256 linked records and signed checkpoints. It does not collect DNA, access telecom networks, locate people or identify people touching devices. The verifier must receive an independently enrolled trusted public key; a key embedded in an untrusted record is not proof of real-world identity.
 
 ## Research integrity
 DNA cannot be read from a call, voice or ordinary radio signal. Device location is not automatically a person's location. Touch detection is not human identification. Caller-only participation cannot guarantee access to receiver-side location or sensors. Simulations are not field results. Existing standards and cryptographic primitives must be credited accurately.
