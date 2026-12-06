@@ -17,13 +17,13 @@ def _hash(data: bytes) -> bytes:
 def leaf_hash(data: bytes) -> bytes:
     if not isinstance(data, bytes):
         raise TypeError("leaf data must be bytes")
-    return _hash(b"\\x00" + data)
+    return _hash(b"\x00" + data)
 
 
 def node_hash(left: bytes, right: bytes) -> bytes:
     if len(left) != 32 or len(right) != 32:
         raise ValueError("Merkle child hashes must be 32 bytes")
-    return _hash(b"\\x01" + left + right)
+    return _hash(b"\x01" + left + right)
 
 
 def _largest_power_of_two_less_than(n: int) -> int:
