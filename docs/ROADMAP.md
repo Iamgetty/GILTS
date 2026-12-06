@@ -26,7 +26,7 @@
 - [x] CPIE-005 context-scoped references, salted claim commitments, selective openings and verifier-bound holder proofs; 57-test CI passed.
 - [x] CPIE-006 backend-neutral predicate request contract plus synthetic AnonCreds v1 predicate proof generation, verification, false-predicate rejection and verifier-context challenge binding; CI passed 80 tests, including atomic in-memory nonce replay rejection.
 - [x] Add file-backed SQLite nonce registry with cross-connection transactional consumption and restart persistence; rollback resistance explicitly not claimed.
-- [x] CPIE-008 witnessed checkpoint verification: distinct trusted witness quorum, stale checkpoint rejection, same-size fork and observed split-view detection; synthetic test suite added.
+- [x] CPIE-008 witnessed checkpoint verification: distinct trusted witness quorum, authenticated split-view detection, stale checkpoint rejection, same-size fork and verified-extension gate; repository CI passed 98 tests.
 - [ ] Persist checkpoint guard, recovery epoch, issuer revocation and witness state with independently anchored rollback-resistant semantics.
 - [ ] Integrate AnonCreds revocation registries, status lists and non-revocation proofs; enforce authenticated status freshness.
 - [ ] Define lost-key versus compromised-key adjudication.
