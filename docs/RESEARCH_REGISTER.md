@@ -17,7 +17,7 @@ This register is the canonical index. Conversation-derived drafts are not peer-r
 | R011 | Checkpoint Freshness, Rollback and Fork Detection | Prototype design note; distributed analysis pending |
 | R012 | Identity Continuity Across Independent Systems | CPIE-002 draft; synthetic primitives; CI passed |
 | R013 | Identity Recovery Without the Original Private Key | CPIE-003 draft; synthetic threshold-recovery primitives; 30-test CI passed |
-| R014 | Reconstruction from Partial Authenticated Evidence | CPIE-004 draft; synthetic evidence-reconstruction engine; CI pending |
+| R014 | Reconstruction from Partial Authenticated Evidence | CPIE-004 draft; synthetic evidence-reconstruction engine; 42-test CI passed |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
