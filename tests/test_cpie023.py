@@ -1,14 +1,38 @@
 import unittest
-from dataclasses import replace
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from gilts_continuity.cpie023 import verify_reconciled_witness_bundle
 from gilts_continuity.merkle import consistency_proof, tree_hash
 from gilts_continuity.tree_head import create_signed_tree_head
-from test_cpie021 import CPIE021Tests
 
 
-class CPIE023Tests(CPIE021Tests):
+class CPIE023Tests(unittest.TestCase):
+    def setUp(self):
+        self.publisher = Ed25519PrivateKey.generate()
+        self.publisher_keys = {"publisher": self.publisher.public_key().public_bytes_raw()}
+        self.witness_keys = {f"w{i}": Ed25519PrivateKey.generate() for i in range(3)}
+        self.witness_trust = {name: key.public_key().public_bytes_raw() for name, key in self.witness_keys.items()}
+        self.identity = "synthetic-identity"
+        self.purpose = "synthetic-evidence-review"
+        self.commitment = "ab" * 32
+        self.challenge = "fresh-verifier-nonce-001"
+        self.now = 2_000_000_000
+        self.head = create_signed_tree_head(
+            identity_ref=self.identity, tree_size=12, root_digest="cd" * 32,
+            timestamp=self.now - 10, key_id="publisher", private_key=self.publisher,
+        )
+
+    def make(self, witness_id, **overrides):
+        args = dict(
+            identity_ref=self.identity, purpose_context=self.purpose,
+            archive_commitment_sha256=self.commitment, challenge=self.challenge,
+            issued_at=self.now - 5, expires_at=self.now + 60,
+            witness_id=witness_id, tree_head=self.head,
+            private_key=self.witness_keys[witness_id],
+        )
+        args.update(overrides)
+        from gilts_continuity.cpie021 import create_archive_witness_attestation
+        return create_archive_witness_attestation(**args)
     def reconciled(self, attestations, proofs=None, **overrides):
         args = dict(
             attestations=attestations, trusted_witnesses=self.witness_trust,
