@@ -70,3 +70,12 @@ CPIE-020 does not determine evidence truth, human identity, DNA match, device ow
 ## 10. Implementation status
 
 Design only. CPIE-018, CPIE-017 and CPIE-019 remain independently implemented prototypes. Composition code, commitment helper, composite tests and genuine TSA fixture remain pending.
+
+
+## Design correction — detached attachments and no digest cycle
+
+The CPIE-020 core archive MUST be created and signed before a timestamp token is requested. It MUST contain only the required CPIE-018 core roles: evidence, issuer_attestation and key_status_history. The CPIE-018 optional timestamp_token and witness_bundle roles MUST be absent from the core archive under this profile.
+
+The commitment MUST bind the canonical core-manifest transcript and exact core-archive signature bytes using the domain separator GILTS-CPIE-020-ARCHIVE-COMMITMENT-v1 followed by a zero byte. The timestamp token is detached and generated only after the commitment exists. This prevents the token digest from changing the manifest signature that is itself being timestamped.
+
+Detached witness evidence MUST independently authenticate the same commitment and identity/purpose scope. An outer package index may hash attachments for transport integrity, but MUST NOT be included in the core commitment. This section supersedes any interpretation that the timestamp token can be an artifact inside the signed core manifest.
