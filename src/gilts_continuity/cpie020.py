@@ -17,6 +17,7 @@ from .cpie018 import EvidenceArchive, compute_core_archive_commitment, verify_ev
 from .cpie019 import validate_rfc3161_timestamp
 from .evidence import EvidenceAttestation, TrustedEvidenceIssuer, verify_evidence_attestation
 from .cpie021 import ArchiveWitnessAttestation, verify_archive_witness_bundle
+from .cpie022 import ArchiveInclusionProof, verify_archive_inclusion_proof
 
 
 _ATTESTATION_FIELDS = {
@@ -37,6 +38,7 @@ class CompositePolicy:
     require_witness: bool = False
     required_evidence_types: tuple[str, ...] = ("biological_lab",)
     required_witness_quorum: int = 2
+    require_inclusion_proof: bool = True
 
     def __post_init__(self):
         if not isinstance(self.policy_id, str) or not self.policy_id.strip():
@@ -170,6 +172,7 @@ async def validate_composite_evidence(
     witness_identity_ref: str | None = None,
     witness_challenge: str | None = None,
     witness_now: int | None = None,
+    archive_inclusion_proof: ArchiveInclusionProof | None = None,
 ) -> CompositeValidationReport:
     """Validate core archive, detached timestamp, issuer claim and historical key state.
 
@@ -313,8 +316,34 @@ async def validate_composite_evidence(
             aggregate = "witness_unconfirmed" if policy.require_witness else "valid_with_optional_gaps"
             return _report(policy, archive, commitment, aggregate, components, signing_time,
                 "Witness evidence did not establish the required matching checkpoint quorum.")
+        if archive_inclusion_proof is None:
+            status = "archive_inclusion_missing" if policy.require_inclusion_proof else "not_required"
+            components.append(ComponentResult("archive_inclusion", status,
+                "A Merkle inclusion proof is required to establish that the archive commitment is a leaf in the witnessed tree."
+                if policy.require_inclusion_proof else "Policy does not require an archive inclusion proof."))
+            if policy.require_inclusion_proof:
+                aggregate = "witness_unconfirmed" if policy.require_witness else "valid_with_optional_gaps"
+                return _report(policy, archive, commitment, aggregate, components, signing_time,
+                    "Witness quorum passed, but archive inclusion in the witnessed tree was not established.")
+        else:
+            inclusion = verify_archive_inclusion_proof(
+                archive_inclusion_proof,
+                expected_commitment_sha256=commitment.hex(),
+                expected_tree_size=decision.checkpoint_size,
+                expected_tree_root=decision.checkpoint_root,
+            )
+            components.append(ComponentResult("archive_inclusion", inclusion.status, inclusion.explanation))
+            if not inclusion.accepted:
+                aggregate = "witness_unconfirmed" if policy.require_witness else "valid_with_optional_gaps"
+                return _report(policy, archive, commitment, aggregate, components, signing_time,
+                    "The archive commitment inclusion proof did not match the witness-authenticated checkpoint.")
     else:
+        if archive_inclusion_proof is not None:
+            components.append(ComponentResult("archive_inclusion", "unbound_inclusion_proof",
+                "An inclusion proof without an accepted witness checkpoint is not sufficient for composite validation."))
+            return _report(policy, archive, commitment, "valid_with_optional_gaps", components, signing_time,
+                "An inclusion proof was supplied without an authenticated witness checkpoint.")
         components.append(ComponentResult("witness", "not_required", "No witness proof is required by this policy."))
     return _report(policy, archive, commitment, "valid",
         components, signing_time,
-        "Archive, timestamp, issuer attestation, historical issuer-key status and all policy-required witness checks passed. This does not prove the underlying observation is true.")
+        "Archive, timestamp, issuer attestation, historical issuer-key status, witness quorum and policy-required archive inclusion checks passed. This does not prove the underlying observation is true.")
