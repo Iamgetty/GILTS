@@ -2,7 +2,7 @@
 
 **Research identifier:** R032  
 **Protocol workstream:** CPIE-022  
-**Status:** CPIE-022 inclusion verifier integrated into CPIE-020; 258-test repository CI passed  
+**Status:** Full CPIE-020 integration tested with genuine RFC 3161 token, archived CRL and CPIE-021 quorum; 259-test repository CI passed  
 **Scope:** Synthetic Merkle inclusion proofs for domain-separated archive commitments
 
 ## Abstract
@@ -70,3 +70,8 @@ Full repository CI passed **258 tests in 13.305 seconds** after CPIE-022 integra
 
 - RFC 9162, *Certificate Transparency Version 2.0*, §2.1.3 and §2.1.4: https://www.rfc-editor.org/rfc/rfc9162.html
 - GILTS R019/CPIE-009, R030/CPIE-020 and R031/CPIE-021.
+
+
+## Full-chain measured result
+
+The full-chain CPIE-020 test validates the exact archive commitment using a genuine OpenSSL RFC 3161 token and then proves that the same commitment is included in the publisher-signed tree head authenticated by CPIE-021. The verifier uses the same tree size and root for witness and inclusion checks. Full repository CI passed 259 tests in 8.857 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47710299449).
