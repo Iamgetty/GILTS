@@ -118,7 +118,7 @@ class CPIE012WitnessFloorTests(unittest.TestCase):
         self.stores["w0"].advance(self.identity, 6, "root-6", consistency_verified=True)
         result = self.verify(local_size=6, local_head_digest="root-6")
         self.assertFalse(result.accepted)
-        self.assertEqual(result.status, "insufficient_matching_fresh_witness_quorum")
+        self.assertEqual(result.status, "witness_floor_behind_local_state")
 
     def test_same_size_conflicting_floor_rejected(self):
         self.advance_all(5, "root-5")
