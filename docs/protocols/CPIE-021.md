@@ -1,6 +1,6 @@
 # CPIE-021 — Challenge-Bound Witness Attestations for Composite Archives
 
-**Status:** Initial synthetic implementation and CPIE-020 integration; 244-test repository CI passed; independent review pending  
+**Status:** CPIE-020 integration exercised in a genuine-timestamp full-chain test with CPIE-022 inclusion; 259-test repository CI passed; independent review pending  
 **Research paper:** R031  
 **Protocol version:** 1 (prototype)
 
@@ -99,3 +99,8 @@ The Update Framework (TUF) specifies threshold-signed metadata and explicit roll
 - GILTS CPIE-012: Independent Witness Floors.
 - GILTS CPIE-013: Cross-Domain Witness Gossip.
 - GILTS CPIE-020: Composite Offline Evidence Validation.
+
+
+## Full-chain validation
+
+CPIE-021 was exercised in the CPIE-020 full-chain test with two synthetic witness keys, a publisher-signed tree head, a genuine OpenSSL-generated RFC 3161 token over the exact archive commitment and a CPIE-022 inclusion proof against that same checkpoint. The full repository CI passed 259 tests in 8.857 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47710299449). This is synthetic protocol integration evidence, not proof that witness operators are independent.
