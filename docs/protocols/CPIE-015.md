@@ -1,6 +1,6 @@
 # CPIE-015 — Claim-Level Semantic Conflict Classification
 
-**Status:** v0.1 synthetic prototype; CI validation pending.
+**Status:** v0.1 synthetic prototype; full repository CI passed 171 tests in 9.834 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47694444587).
 
 ## Purpose
 
