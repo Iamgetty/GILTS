@@ -2,7 +2,7 @@
 
 **Research identifier:** R031  
 **Protocol workstream:** CPIE-021  
-**Status:** Initial prototype and CPIE-020 integration implemented; 244-test repository CI passed  
+**Status:** Full CPIE-020 integration tested with genuine RFC 3161 token and CPIE-022 inclusion; 259-test repository CI passed  
 **Scope:** Synthetic witness attestations bound to portable evidence archive commitments
 
 ## Abstract
@@ -98,3 +98,10 @@ CPIE-021 provides a conservative first step for binding witness statements to po
 ## Integration result
 
 CPIE-021 is now called by CPIE-020 when witness attestations are supplied. The composite verifier recomputes the core archive commitment and passes that exact digest, expected purpose context, explicit witness identity scope, challenge, verification time and trust registries to CPIE-021. Required quorum failures remain `witness_unconfirmed`. Integration tests confirm a valid two-witness quorum can satisfy the required layer and a wrong archive commitment cannot.
+
+
+## Full-chain measured result
+
+CPIE-021 is now exercised in a single synthetic end-to-end test alongside the strict CPIE-019 timestamp validator, archived TSA CRL, CPIE-016 issuer attestation, CPIE-017 historical key state and CPIE-022 archive inclusion proof. The test verifies two distinct synthetic witness signatures over the same publisher-authenticated checkpoint. Full repository CI passed 259 tests in 8.857 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47710299449).
+
+The result does not prove distinct witness identifiers correspond to independent organizations, operators, or infrastructure.
