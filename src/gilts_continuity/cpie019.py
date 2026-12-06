@@ -58,7 +58,7 @@ async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byte
         stage = "TSTInfo extraction"
         tst = sd["encap_content_info"]["content"]
         return TimestampValidation("timestamp_validated", status.timestamp,
-            int(tst["serial_number"].native), tst["policy"].dotted,
+            int(tst["serial_number"].native), tst["policy"].native,
             "Delegated CMS signature, TSA path, imprint and supplied revocation checks passed.")
     except Exception as exc:
         return TimestampValidation("timestamp_validation_failed", None, None, None,
