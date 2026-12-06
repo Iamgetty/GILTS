@@ -1,9 +1,10 @@
 # GILTS Development Roadmap
 
 ## Phase 0 — Research baseline
-- [x] Independent project charter and research register R001–R011.
+- [x] Independent project charter and research register R001–R012.
 - [x] Initial architecture and threat model.
 - [x] R010 preliminary standards comparison.
+- [x] R012 CPIE-002 research draft and protocol draft.
 - [ ] Expand all papers with primary-source literature and formal citations.
 - [ ] Complete jurisdiction-aware patent landscape.
 
@@ -15,15 +16,20 @@
 - [x] 10,000-transition test case and benchmark script.
 - [x] Signed checkpoint with stale-prefix and same-size fork checks in a local guard.
 - [x] Require caller-verified extension before advancing a checkpoint.
-- [x] GitHub Actions test job passed after checkpoint additions (15 unit tests, including 10,000-transition verification).
-- [ ] Persist guard state securely and add multi-verifier witness comparison.
-- [ ] Add recovery and key rotation protocol.
+- [x] Dual-signed key rotation proof (CPIE-002 synthetic primitive).
+- [x] Witness attestations, distinct-witness quorum checks and observed fork reporting.
+- [x] CPIE-002 unit tests authored; CI result pending.
+- [ ] Persist guard and witness state securely.
+- [ ] Design and test lost-key recovery separately from ordinary rotation.
+- [ ] Add authenticated witness gossip and split-view experiments.
+- [ ] Benchmark witness verification and key rotation.
 
 ## Phase 2 — Formal protocol
 - [x] CPIE-001 v0.1 draft.
+- [x] CPIE-002 v0.1 draft.
 - [ ] Formal state machine and threat analysis.
-- [ ] Credential issuance, rotation, revocation and recovery.
-- [ ] Privacy analysis of pseudonym correlation.
+- [ ] Credential issuance, revocation and recovery policy.
+- [ ] Privacy analysis of pseudonym and witness correlation.
 - [ ] Independent cryptographic review.
 
 ## Phase 3 — Synthetic evidence domains
