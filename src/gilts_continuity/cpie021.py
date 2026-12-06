@@ -106,6 +106,45 @@ def create_archive_witness_attestation(
     )
 
 
+def verify_archive_witness_attestation(
+    item: ArchiveWitnessAttestation,
+    trusted_witnesses: Mapping[str, bytes],
+    trusted_publishers: Mapping[str, bytes],
+    *,
+    expected_identity_ref: str,
+    expected_purpose_context: str,
+    expected_archive_commitment_sha256: str,
+    expected_challenge: str,
+    now: int,
+) -> bool:
+    """Verify one witness statement without making a quorum or checkpoint-order decision."""
+    if not isinstance(item, ArchiveWitnessAttestation):
+        return False
+    try:
+        if (
+            item.identity_ref != expected_identity_ref
+            or item.purpose_context != expected_purpose_context
+            or item.archive_commitment_sha256.lower() != expected_archive_commitment_sha256.lower()
+            or item.challenge != expected_challenge
+            or item.issued_at > now or item.expires_at <= now
+            or item.tree_head.timestamp > now
+            or not verify_signed_tree_head(
+                item.tree_head, trusted_publishers,
+                expected_identity_ref=expected_identity_ref,
+            )
+        ):
+            return False
+        public = trusted_witnesses.get(item.witness_id)
+        if public is None:
+            return False
+        Ed25519PublicKey.from_public_bytes(public).verify(
+            bytes.fromhex(item.signature_hex), _payload(item),
+        )
+        return True
+    except (InvalidSignature, TypeError, ValueError, AttributeError):
+        return False
+
+
 def verify_archive_witness_bundle(
     attestations: Sequence[ArchiveWitnessAttestation],
     trusted_witnesses: Mapping[str, bytes],
@@ -145,29 +184,15 @@ def verify_archive_witness_bundle(
             valid.pop(wid, None)
             continue
         seen.add(wid)
-        public = trusted_witnesses.get(wid)
-        if public is None:
-            rejected.add(wid or "<missing>")
-            continue
-        try:
-            if (
-                item.identity_ref != expected_identity_ref
-                or item.purpose_context != expected_purpose_context
-                or item.archive_commitment_sha256.lower() != expected_archive_commitment_sha256.lower()
-                or item.challenge != expected_challenge
-                or item.issued_at > now or item.expires_at <= now
-                or item.tree_head.timestamp > now
-                or not verify_signed_tree_head(
-                    item.tree_head, trusted_publishers,
-                    expected_identity_ref=expected_identity_ref,
-                )
-            ):
-                raise ValueError("scope, freshness or publisher checkpoint rejected")
-            Ed25519PublicKey.from_public_bytes(public).verify(
-                bytes.fromhex(item.signature_hex), _payload(item),
-            )
+        if verify_archive_witness_attestation(
+            item, trusted_witnesses, trusted_publishers,
+            expected_identity_ref=expected_identity_ref,
+            expected_purpose_context=expected_purpose_context,
+            expected_archive_commitment_sha256=expected_archive_commitment_sha256,
+            expected_challenge=expected_challenge, now=now,
+        ):
             valid[wid] = item
-        except (InvalidSignature, TypeError, ValueError, AttributeError):
+        else:
             rejected.add(wid)
 
     if duplicate:
