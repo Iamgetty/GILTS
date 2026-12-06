@@ -161,6 +161,18 @@ def reconcile_partition_histories(
             accepted[event.event_id] = event
 
     by_id = accepted
+    if not by_id:
+        return PartitionReconciliation(
+            status="insufficient_evidence",
+            identity_ref=expected_identity_ref,
+            events=(),
+            missing_parents=(),
+            forks=(),
+            concurrent_pairs=(),
+            explanation="No authenticated events were available for reconstruction."
+            + (f" Rejected observations: {rejected}." if rejected else ""),
+        )
+
     missing = sorted({
         parent
         for event in by_id.values()
