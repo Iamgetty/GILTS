@@ -1,6 +1,6 @@
 # GILTS Research Register
 
-This register is the canonical index for R001–R032. Conversation-derived drafts are not peer-reviewed, independently validated or publication-ready.
+This register is the canonical index for R001–R033. Conversation-derived drafts are not peer-reviewed, independently validated or publication-ready.
 
 | ID | Working title | Status |
 |---|---|---|
@@ -34,8 +34,9 @@ This register is the canonical index for R001–R032. Conversation-derived draft
 | R028 | Portable Evidence Preservation and Offline Verification | CPIE-018 signed archive manifest and artifact-integrity verifier; full repository CI passed 205 tests in 13.493 seconds; synthetic only |
 | R029 | RFC 3161 Timestamp Token Validation for Portable Evidence | CPIE-019 SHA-256-only imprint profile; genuine OpenSSL CMS TimeStampToken, TSA chain and archived CRL validated through strict public API; 260-test repository CI passed (run 47710050916); synthetic CA only |
 | R030 | Composite Offline Validation of Portable Identity Evidence | CPIE-020 full-chain test validates genuine OpenSSL RFC 3161 token over exact precomputed archive commitment, TSA chain, archived CRL, issuer attestation, historical key status, CPIE-021 witness quorum and CPIE-022 inclusion; 259-test repository CI passed in 8.857 seconds (run 47710299449); synthetic only |
-| R032 | Verifiable Inclusion of Portable Evidence Commitments in Transparency Trees | CPIE-022 domain-separated archive commitment leaf and RFC 9162 inclusion verifier integrated into CPIE-020; included in 259-test genuine-timestamp full-chain CI run 47710299449; synthetic only |
-| R031 | Cryptographically Bound Witness Evidence for Composite Identity Archives | CPIE-021 challenge-bound witness attestation and same-checkpoint quorum integrated into CPIE-020; full-chain genuine-timestamp and CPIE-022 inclusion test passed in 259-test repository CI run 47710299449; synthetic only |
+| R032 | Verifiable Inclusion of Portable Evidence Commitments in Transparency Trees | CPIE-022 domain-separated archive commitment leaf and RFC 9162 inclusion verifier integrated into CPIE-020; included in 266-test multi-size witness reconciliation full-chain CI run 47710631275; synthetic only |
+| R033 | Reconciliation of Asynchronous Witness Checkpoints Using Merkle Consistency Proofs | CPIE-023 verifies distinct witness heads at different sizes only when every smaller checkpoint is proven a prefix of the unique largest; integrated into CPIE-020; 266-test repository CI passed in 11.045 seconds (run 47710631275); synthetic only |
+| R031 | Cryptographically Bound Witness Evidence for Composite Identity Archives | CPIE-021 challenge-bound witness attestation and same-checkpoint quorum integrated into CPIE-020; full-chain genuine-timestamp, CPIE-022 inclusion and CPIE-023 consistency reconciliation passed in 266-test repository CI run 47710631275; synthetic only |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
