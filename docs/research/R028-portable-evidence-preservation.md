@@ -40,7 +40,7 @@ The manifest binds protocol/version, archive/evidence IDs, policy ID, archive as
 Implementation: src/gilts_continuity/cpie018.py. Tests cover offline package verification, untrusted signer, manifest and artifact tampering, missing required history, optional artifact absence, extra/duplicate roles, unsupported version and invalid creation input.
 
 ## Measured results
-Ten CPIE-018 tests have been added. Full repository CI is pending. No field experiment or independent cryptographic review has occurred.
+Ten CPIE-018 tests were added. Full repository CI passed **205 tests in 13.493 seconds** (run 47697690557). This validates the synthetic test suite, not field behavior or independent security. No field experiment or independent cryptographic review has occurred.
 
 ## Security and privacy
 - SHA-256 detects byte changes under collision-resistance assumptions; it does not prove truth or origin.
