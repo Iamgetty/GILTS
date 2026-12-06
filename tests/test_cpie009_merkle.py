@@ -1,5 +1,5 @@
 import unittest
-from gilts_continuity.merkle import consistency_proof, tree_hash, verify_consistency
+from gilts_continuity.merkle import (consistency_proof, tree_hash, verify_consistency, inclusion_proof, verify_inclusion)
 
 class MerkleConsistencyTests(unittest.TestCase):
     def test_all_size_pairs_through_64(self):
@@ -53,6 +53,41 @@ class MerkleConsistencyTests(unittest.TestCase):
     def test_leaf_data_must_be_bytes(self):
         with self.assertRaises(TypeError):
             tree_hash(["not-bytes"])
+
+    def test_all_leaf_positions_through_64(self):
+        leaves = [f"synthetic-event-{i}".encode() for i in range(64)]
+        for size in range(1, len(leaves) + 1):
+            for index in range(size):
+                with self.subTest(size=size, index=index):
+                    proof = inclusion_proof(index, leaves[:size])
+                    self.assertTrue(verify_inclusion(
+                        leaves[index], index, size, proof, tree_hash(leaves[:size])
+                    ))
+
+    def test_inclusion_tampering_and_wrong_leaf_rejected(self):
+        leaves = [f"event-{i}".encode() for i in range(17)]
+        proof = list(inclusion_proof(8, leaves))
+        proof[0] = ("00" if proof[0][:2] != "00" else "01") + proof[0][2:]
+        self.assertFalse(verify_inclusion(leaves[8], 8, 17, proof, tree_hash(leaves)))
+        valid = inclusion_proof(8, leaves)
+        self.assertFalse(verify_inclusion(b"wrong leaf", 8, 17, valid, tree_hash(leaves)))
+
+    def test_inclusion_rejects_bad_index_size_and_hashes(self):
+        leaves = [b"a", b"b", b"c"]
+        proof = inclusion_proof(0, leaves)
+        root = tree_hash(leaves)
+        self.assertFalse(verify_inclusion(b"a", -1, 3, proof, root))
+        self.assertFalse(verify_inclusion(b"a", 3, 3, proof, root))
+        self.assertFalse(verify_inclusion(b"a", 0, 0, proof, root))
+        self.assertFalse(verify_inclusion(b"a", 0, 3, ["not-hex"], root))
+        with self.assertRaises(ValueError):
+            inclusion_proof(3, leaves)
+
+    def test_inclusion_proof_size_is_logarithmic_bound(self):
+        leaves = [f"event-{i}".encode() for i in range(1024)]
+        proof = inclusion_proof(777, leaves)
+        self.assertLessEqual(len(proof), 10)
+        self.assertTrue(verify_inclusion(leaves[777], 777, 1024, proof, tree_hash(leaves)))
 
 if __name__ == "__main__":
     unittest.main()
