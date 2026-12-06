@@ -83,4 +83,10 @@ CPIE-015 adds a conservative claim-level layer to the CPIE research line: explic
 - W3C Verifiable Credentials Data Model v2.0, for issuer/holder/verifier credential semantics; this prototype does not replace that model.
 - NIST SP 800-63-4 (2025), Digital Identity Guidelines, for identity proofing, authentication and federation considerations.
 
+## Validation result
+
+The full repository CI passed **171 tests in 9.834 seconds** after an initial run exposed duplicate handling for replayed assertion delivery. The implementation was corrected to deduplicate identical assertion IDs while retaining separate assertions from distinct issuers. Run: https://github.com/Iamgetty/GILTS/actions/runs/47694444587
+
+This result is synthetic software validation only; it is not field validation or an independent security audit.
+
 This note is an engineering research draft. A full primary-source review, policy threat analysis and formal verification remain outstanding.
