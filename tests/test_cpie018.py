@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import replace
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from gilts_continuity.cpie018 import ArchiveArtifact, create_evidence_archive, verify_evidence_archive
+from gilts_continuity.cpie018 import ArchiveArtifact, create_evidence_archive, verify_evidence_archive, compute_core_archive_commitment
 
 class CPIE018Tests(unittest.TestCase):
  def setUp(self):
@@ -39,5 +39,16 @@ class CPIE018Tests(unittest.TestCase):
   self.assertEqual(verify_evidence_archive(a,self.trust).status,"unsupported_archive_format")
  def test_empty_id_rejected(self):
   with self.assertRaises(ValueError): self.make(archive_id=" ")
+ def test_core_commitment_is_deterministic(self):
+  a=self.make(timestamp_token=None,witness_bundle=None)
+  self.assertEqual(compute_core_archive_commitment(a,self.trust),compute_core_archive_commitment(a,self.trust))
+  self.assertEqual(len(compute_core_archive_commitment(a,self.trust)),32)
+ def test_core_commitment_rejects_tampered_signature(self):
+  a=self.make(timestamp_token=None,witness_bundle=None)
+  changed=replace(a,signature=bytes([a.signature[0]^1])+a.signature[1:])
+  with self.assertRaisesRegex(ValueError,"integrity"): compute_core_archive_commitment(changed,self.trust)
+ def test_core_commitment_rejects_detached_roles_inside_manifest(self):
+  a=self.make()
+  with self.assertRaisesRegex(ValueError,"exactly"): compute_core_archive_commitment(a,self.trust)
 
 if __name__=="__main__": unittest.main()
