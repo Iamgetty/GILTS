@@ -23,7 +23,7 @@ This register is the canonical index. Conversation-derived drafts are not peer-r
 | R017 | Durable Replay Prevention and Credential Status Freshness | Research/protocol draft; SQLite persistence prototype; 88-test CI milestone; rollback resistance and revocation integration not implemented |
 | R018 | Independent Trust Anchoring and Rollback Detection | CPIE-008 protocol and witnessed-checkpoint prototype; 99-test repository CI passed; no consensus or rollback-resistant verifier storage |
 | R019 | Merkle-Based Continuity Reconstruction | CPIE-009 RFC 9162-style consistency proof implementation; CI passed on commit 3491a5f |
-| R020 | Cryptographically Verified Checkpoint Advancement | CPIE-010 proof-gated CPIE-008/CPIE-009 integration; synthetic tests added; CI validation pending |
+| R020 | Cryptographically Verified Checkpoint Advancement | CPIE-010 proof-gated CPIE-008/CPIE-009 integration; 116-test repository CI passed |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
