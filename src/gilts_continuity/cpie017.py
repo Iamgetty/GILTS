@@ -87,7 +87,7 @@ def verify_key_status_history(events: Sequence[KeyStatusEvent], registry_keys: M
     if rejected or len(verified) != len(candidates):
         return KeyHistoryResult("tampered_or_incomplete_history",None,tuple(verified),tuple(rejected),"The signed status chain has a gap, fork, unknown registry key or invalid event.")
     unknown=[e for e in candidates if e.status=="compromise_time_unknown"]
-    if unknown and any(e.recorded_at >= signing_time for e in unknown):
+    if unknown:
         return KeyHistoryResult("compromise_time_ambiguous",None,tuple(verified),(),"A compromise was recorded but its effective time is unknown.")
     applicable=[e for e in candidates if e.effective_at is not None and e.effective_at <= signing_time]
     if not applicable:
