@@ -39,7 +39,7 @@ Protocol: docs/protocols/CPIE-024.md
 Synthetic tests cover independent declared domains, many IDs under one operator, organisation concentration caps, missing profiles, insufficient cryptographic quorum and configurable thresholds.
 
 ## Results
-The tests encode expected policy outcomes; they do not measure real-world independence. A quorum with three IDs under one organisation fails a two-organisation policy. A quorum whose declared profiles span the configured dimensions passes, but the output explicitly retains unquantified eclipse risk.
+The tests encode expected policy outcomes; they do not measure real-world independence. Full repository CI passed 272 tests in 9.849 seconds, including all six CPIE-024 tests: https://github.com/Iamgetty/GILTS/actions/runs/47711729010. A quorum with three IDs under one organisation fails a two-organisation policy. A quorum whose declared profiles span the configured dimensions passes, but the output explicitly retains unquantified eclipse risk.
 
 ## Anti-eclipse analysis
 A verifier can be eclipsed even when all received signatures, challenges and consistency proofs are valid. If all received witnesses see the same incomplete log, their agreement proves only agreement among supplied observations. Diversity metadata reduces obvious concentration but does not establish peer-discovery completeness or that independent networks can reach the verifier.
