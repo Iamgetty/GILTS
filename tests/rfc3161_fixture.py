@@ -25,9 +25,9 @@ def create_genuine_openssl_timestamp(directory: Path, payload: bytes) -> tuple[b
     ca_config = directory / "ca.cnf"
     (directory / "newcerts").mkdir()
     (directory / "index.txt").write_text("", encoding="ascii")
-    (directory / "ca_serial").write_text("1000\\n", encoding="ascii")
-    (directory / "crlnumber").write_text("1000\\n", encoding="ascii")
-    (directory / "ts_serial").write_text("01\\n", encoding="ascii")
+    (directory / "ca_serial").write_text("1000\n", encoding="ascii")
+    (directory / "crlnumber").write_text("1000\n", encoding="ascii")
+    (directory / "ts_serial").write_text("01\n", encoding="ascii")
     data.write_bytes(payload)
     subprocess.run([
         openssl, "req", "-x509", "-newkey", "rsa:2048", "-nodes",
@@ -43,18 +43,18 @@ def create_genuine_openssl_timestamp(directory: Path, payload: bytes) -> tuple[b
         "-subj", "/CN=GILTS Synthetic TSA",
     ], check=True, capture_output=True)
     ca_config.write_text(
-        "[ ca ]\\ndefault_ca = CA_default\\n[ CA_default ]\\n"
-        f"dir = {directory}\\ndatabase = $dir/index.txt\\nnew_certs_dir = $dir/newcerts\\n"
-        "certificate = $dir/root.pem\\nprivate_key = $dir/root.key\\n"
-        "serial = $dir/ca_serial\\ncrlnumber = $dir/crlnumber\\n"
-        "default_md = sha256\\ndefault_days = 2\\ndefault_crl_days = 2\\n"
-        "policy = policy_any\\nunique_subject = no\\n"
-        "[ policy_any ]\\ncommonName = supplied\\n"
-        "[ tsa_ext ]\\nbasicConstraints = critical,CA:FALSE\\n"
-        "keyUsage = critical,digitalSignature\\n"
-        "extendedKeyUsage = critical,timeStamping\\n"
-        "subjectKeyIdentifier = hash\\nauthorityKeyIdentifier = keyid,issuer\\n"
-        "crlDistributionPoints = URI:http://example.invalid/tsa.crl\\n",
+        "[ ca ]\ndefault_ca = CA_default\n[ CA_default ]\n"
+        f"dir = {directory}\ndatabase = $dir/index.txt\nnew_certs_dir = $dir/newcerts\n"
+        "certificate = $dir/root.pem\nprivate_key = $dir/root.key\n"
+        "serial = $dir/ca_serial\ncrlnumber = $dir/crlnumber\n"
+        "default_md = sha256\ndefault_days = 2\ndefault_crl_days = 2\n"
+        "policy = policy_any\nunique_subject = no\n"
+        "[ policy_any ]\ncommonName = supplied\n"
+        "[ tsa_ext ]\nbasicConstraints = critical,CA:FALSE\n"
+        "keyUsage = critical,digitalSignature\n"
+        "extendedKeyUsage = critical,timeStamping\n"
+        "subjectKeyIdentifier = hash\nauthorityKeyIdentifier = keyid,issuer\n"
+        "crlDistributionPoints = URI:http://example.invalid/tsa.crl\n",
         encoding="ascii",
     )
     subprocess.run([openssl, "ca", "-batch", "-config", str(ca_config),
@@ -68,12 +68,12 @@ def create_genuine_openssl_timestamp(directory: Path, payload: bytes) -> tuple[b
     subprocess.run([openssl, "crl", "-in", str(crl_pem), "-outform", "DER",
                     "-out", str(crl_der)], check=True, capture_output=True)
     tsa_config.write_text(
-        "[ tsa ]\\ndefault_tsa = tsa_config1\\n[ tsa_config1 ]\\n"
-        f"dir = {directory}\\nserial = $dir/ts_serial\\ncrypto_device = builtin\\n"
-        "signer_cert = $dir/tsa.pem\\ncerts = $dir/root.pem\\n"
-        "signer_key = $dir/tsa.key\\nsigner_digest = sha256\\n"
-        "default_policy = 1.2.3.4.1\\ndigests = sha256\\n"
-        "accuracy = secs:1\\nordering = yes\\ntsa_name = yes\\ness_cert_id_chain = no\\n",
+        "[ tsa ]\ndefault_tsa = tsa_config1\n[ tsa_config1 ]\n"
+        f"dir = {directory}\nserial = $dir/ts_serial\ncrypto_device = builtin\n"
+        "signer_cert = $dir/tsa.pem\ncerts = $dir/root.pem\n"
+        "signer_key = $dir/tsa.key\nsigner_digest = sha256\n"
+        "default_policy = 1.2.3.4.1\ndigests = sha256\n"
+        "accuracy = secs:1\nordering = yes\ntsa_name = yes\ness_cert_id_chain = no\n",
         encoding="ascii",
     )
     subprocess.run([openssl, "ts", "-query", "-data", str(data), "-sha256",
