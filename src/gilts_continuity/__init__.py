@@ -6,6 +6,7 @@ from .tree_head import SignedTreeHead, create_signed_tree_head, verify_signed_tr
 from .rollback import WitnessFloorStore, WitnessFloorReceipt, FloorQuorumDecision, verify_floor_quorum
 from .gossip import GossipObservation, ReconciliationDecision, create_gossip_observation, verify_gossip_observation, reconcile_observations
 from .partition import CausalEvent, PartitionReconciliation, create_causal_event, verify_causal_event, reconcile_partition_histories
+from .claim_conflicts import ClaimAssertion, ClaimConflict, ClaimReconciliation, create_claim_assertion, verify_claim_assertion, reconcile_claims
 from .checkpoint import Checkpoint, CheckpointDecision, CheckpointGuard, create_checkpoint, verify_checkpoint
 from .distributed import (
     KeyRotationProof, WitnessAttestation, QuorumResult,
@@ -41,6 +42,8 @@ __all__ = [
     "verify_gossip_observation", "reconcile_observations",
     "CausalEvent", "PartitionReconciliation", "create_causal_event",
     "verify_causal_event", "reconcile_partition_histories",
+    "ClaimAssertion", "ClaimConflict", "ClaimReconciliation",
+    "create_claim_assertion", "verify_claim_assertion", "reconcile_claims",
     "Checkpoint", "CheckpointDecision", "CheckpointGuard",
     "create_checkpoint", "verify_checkpoint",
     "KeyRotationProof", "WitnessAttestation", "QuorumResult",
