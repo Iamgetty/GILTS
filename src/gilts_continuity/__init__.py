@@ -11,6 +11,7 @@ from .evidence import EvidenceAttestation, TrustedEvidenceIssuer, EvidenceCheck,
 from .cpie017 import KeyStatusEvent, KeyHistoryResult, create_key_status_event, verify_key_status_history
 from .cpie018 import ArchiveManifest, ArchiveArtifact, EvidenceArchive, ArchiveVerification, create_evidence_archive, verify_evidence_archive, compute_core_archive_commitment
 from .cpie019 import TimestampValidation, validate_rfc3161_timestamp
+from .cpie020 import ComponentResult, CompositePolicy, CompositeValidationReport, encode_evidence_attestation, decode_evidence_attestation, encode_key_status_history, decode_key_status_history, validate_composite_evidence
 from .checkpoint import Checkpoint, CheckpointDecision, CheckpointGuard, create_checkpoint, verify_checkpoint
 from .distributed import (
     KeyRotationProof, WitnessAttestation, QuorumResult,
@@ -53,6 +54,9 @@ __all__ = [
     "KeyStatusEvent", "KeyHistoryResult", "create_key_status_event", "verify_key_status_history",
     "ArchiveManifest", "ArchiveArtifact", "EvidenceArchive", "ArchiveVerification", "create_evidence_archive", "verify_evidence_archive", "compute_core_archive_commitment",
     "TimestampValidation", "validate_rfc3161_timestamp",
+    "ComponentResult", "CompositePolicy", "CompositeValidationReport",
+    "encode_evidence_attestation", "decode_evidence_attestation",
+    "encode_key_status_history", "decode_key_status_history", "validate_composite_evidence",
     "Checkpoint", "CheckpointDecision", "CheckpointGuard",
     "create_checkpoint", "verify_checkpoint",
     "KeyRotationProof", "WitnessAttestation", "QuorumResult",
