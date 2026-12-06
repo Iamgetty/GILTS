@@ -6,7 +6,8 @@ are explicit trust assumptions, not cryptographic guarantees.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass\nfrom contextlib import closing
+from dataclasses import dataclass
+from contextlib import closing
 import base64
 import json
 import sqlite3
