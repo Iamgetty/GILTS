@@ -7,6 +7,7 @@ from .rollback import WitnessFloorStore, WitnessFloorReceipt, FloorQuorumDecisio
 from .gossip import GossipObservation, ReconciliationDecision, create_gossip_observation, verify_gossip_observation, reconcile_observations
 from .partition import CausalEvent, PartitionReconciliation, create_causal_event, verify_causal_event, reconcile_partition_histories
 from .claim_conflicts import ClaimAssertion, ClaimConflict, ClaimReconciliation, create_claim_assertion, verify_claim_assertion, reconcile_claims
+from .evidence import EvidenceAttestation, TrustedEvidenceIssuer, EvidenceCheck, EvidenceAssessment, create_evidence_attestation, verify_evidence_attestation, assess_independent_evidence
 from .checkpoint import Checkpoint, CheckpointDecision, CheckpointGuard, create_checkpoint, verify_checkpoint
 from .distributed import (
     KeyRotationProof, WitnessAttestation, QuorumResult,
@@ -44,6 +45,8 @@ __all__ = [
     "verify_causal_event", "reconcile_partition_histories",
     "ClaimAssertion", "ClaimConflict", "ClaimReconciliation",
     "create_claim_assertion", "verify_claim_assertion", "reconcile_claims",
+    "EvidenceAttestation", "TrustedEvidenceIssuer", "EvidenceCheck", "EvidenceAssessment",
+    "create_evidence_attestation", "verify_evidence_attestation", "assess_independent_evidence",
     "Checkpoint", "CheckpointDecision", "CheckpointGuard",
     "create_checkpoint", "verify_checkpoint",
     "KeyRotationProof", "WitnessAttestation", "QuorumResult",
