@@ -1,6 +1,6 @@
 # CPIE-020 — Composite Offline Evidence Validation
 
-**Status:** Design draft; implementation and end-to-end fixture pending  
+**Status:** Design draft; core commitment primitive implemented, composite orchestration and end-to-end fixture pending  
 **Research paper:** R030  
 **Protocol version:** 0.1-draft
 
@@ -69,7 +69,7 @@ CPIE-020 does not determine evidence truth, human identity, DNA match, device ow
 
 ## 10. Implementation status
 
-Design only. CPIE-018, CPIE-017 and CPIE-019 remain independently implemented prototypes. Composition code, commitment helper, composite tests and genuine TSA fixture remain pending.
+Core commitment primitive implemented as `compute_core_archive_commitment` in CPIE-018 and exported from the package root. It verifies the archive, requires exactly the three core roles, and hashes the domain separator, canonical manifest transcript and exact signature bytes. Dedicated tests added. Composite orchestration, component report, composite tests and genuine TSA fixture remain pending.
 
 
 ## Design correction — detached attachments and no digest cycle
