@@ -133,3 +133,18 @@ CPIE-020 should be a conservative verifier orchestrator, not a new trust oracle.
 - RFC 9162, Certificate Transparency Version 2.0, IETF.
 - pyHanko v0.37.0 API documentation, validate_tst_signed_data and TimestampSignatureStatus.
 - GILTS internal research: R027/CPIE-017, R028/CPIE-018, R029/CPIE-019.
+
+
+## Design correction — prevent timestamp commitment circularity
+
+A naive construction that places the timestamp token digest in the signed archive manifest, then includes that archive signature in the digest to be timestamped, creates a circular dependency: the timestamp depends on the archive commitment; the commitment depends on the archive signature; and the archive signature would depend on the timestamp-token digest.
+
+CPIE-020 MUST NOT use that construction. The timestamped object is a **core archive** created first using CPIE-018 with only the required core artifacts (evidence, issuer attestation and key-status history). Its signed manifest contains no timestamp-token or witness-bundle artifact. Those are detached attachments added after the core archive has been signed.
+
+The commitment is defined as SHA-256 over a domain-separated, versioned preimage containing the canonical CPIE-018 core-manifest transcript and the exact core-archive signature bytes:
+
+GILTS-CPIE-020-ARCHIVE-COMMITMENT-v1 || 0x00 || canonical_core_manifest_transcript || core_archive_signature
+
+The timestamp token is generated only after this commitment exists. A detached witness attachment must independently authenticate the same commitment and identity/purpose scope. An outer package index may hash detached attachments for transport integrity, but it is not part of the timestamped core commitment. Under this profile, CPIE-020 rejects core archives containing CPIE-018 optional timestamp-token or witness-bundle roles.
+
+This correction supersedes the earlier generic reference to an archive manifest that may itself contain optional timestamp and witness artifacts. The implementation must expose a helper for the core-manifest transcript or otherwise reproduce CPIE-018's exact canonical transcript without ambiguity.
