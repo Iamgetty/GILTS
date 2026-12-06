@@ -1,0 +1,175 @@
+import hashlib
+import unittest
+from datetime import datetime, timezone
+from unittest.mock import AsyncMock, patch
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from gilts_continuity.cpie016 import create_evidence_attestation, TrustedEvidenceIssuer
+from gilts_continuity.cpie017 import create_key_status_event
+from gilts_continuity.cpie018 import create_evidence_archive
+from gilts_continuity.cpie019 import TimestampValidation
+from gilts_continuity.cpie020 import (
+    CompositePolicy, encode_evidence_attestation, encode_key_status_history,
+    validate_composite_evidence,
+)
+
+
+class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.archive_key = Ed25519PrivateKey.generate()
+        self.issuer_key = Ed25519PrivateKey.generate()
+        self.registry_key = Ed25519PrivateKey.generate()
+        self.archive_trust = {"archive-key": self.archive_key.public_key().public_bytes_raw()}
+        self.issuer_trust = {("lab-a", "lab-key"): TrustedEvidenceIssuer(
+            self.issuer_key.public_key().public_bytes_raw(), "bio-lab", frozenset({"biological_lab"}))}
+        self.registry_trust = {"registry": self.registry_key.public_key().public_bytes_raw()}
+        self.linkage = "synthetic-link-001"
+        self.context = "synthetic-purpose-001"
+        self.signing_time = 1_900_000_000
+        self.policy = CompositePolicy("policy-v1")
+        self.evidence = b"synthetic laboratory observation"
+        self.attestation = create_evidence_attestation(
+            linkage_ref=self.linkage, evidence_type="biological_lab", source_domain="bio-lab",
+            issuer_id="lab-a", key_id="lab-key", commitment=hashlib.sha256(self.evidence).hexdigest(),
+            issued_at=self.signing_time-100, expires_at=self.signing_time+100,
+            context=self.context, nonce="unique-synthetic-nonce", private_key=self.issuer_key)
+        active = create_key_status_event(
+            registry_id="registry", sequence=1, issuer_id="lab-a", key_id="lab-key",
+            status="active", effective_at=self.signing_time-1000, recorded_at=self.signing_time-900,
+            previous_event_id=None, private_key=self.registry_key)
+        self.history = (active,)
+        self.archive = create_evidence_archive(
+            archive_id="archive-001", evidence_id="evidence-001", policy_id="policy-v1",
+            created_at=self.signing_time+50, signer_key_id="archive-key", private_key=self.archive_key,
+            evidence=self.evidence, issuer_attestation=encode_evidence_attestation(self.attestation),
+            key_status_history=encode_key_status_history(self.history))
+        self.timestamp = TimestampValidation("timestamp_validated",
+            datetime.fromtimestamp(self.signing_time, timezone.utc), 7, "1.2.3", "synthetic mocked timestamp")
+        self.timestamp_patch = patch("gilts_continuity.cpie020.validate_rfc3161_timestamp",
+            new=AsyncMock(return_value=self.timestamp))
+
+    async def run_valid(self, **overrides):
+        args=dict(archive=self.archive, policy=self.policy, trusted_archive_keys=self.archive_trust,
+            timestamp_token=b"synthetic-token", trusted_tsa_roots=[b"synthetic-root"],
+            tsa_validation_time=datetime.now(timezone.utc), trusted_evidence_issuers=self.issuer_trust,
+            registry_keys=self.registry_trust, expected_linkage_ref=self.linkage,
+            expected_context=self.context)
+        args.update(overrides)
+        with self.timestamp_patch as mocked:
+            report=await validate_composite_evidence(**args)
+        return report, mocked
+
+    async def test_valid_composite_report_with_mocked_timestamp(self):
+        report, mocked = await self.run_valid()
+        self.assertEqual(report.aggregate_status, "valid")
+        self.assertEqual(report.signing_time, self.signing_time)
+        self.assertEqual([x.name for x in report.components],
+            ["archive", "commitment", "timestamp", "issuer_attestation", "issuer_key_history", "witness"])
+        mocked.assert_awaited_once()
+        self.assertEqual(mocked.await_args.kwargs["expected_imprint"], bytes.fromhex(report.commitment_sha256))
+
+    async def test_no_timestamp_prevents_key_history_evaluation(self):
+        report, _ = await self.run_valid(timestamp_token=None)
+        self.assertEqual(report.aggregate_status, "untrusted_time")
+        self.assertNotIn("issuer_key_history", [x.name for x in report.components])
+
+    async def test_policy_mismatch_rejected_before_timestamp(self):
+        report, mocked = await self.run_valid(policy=CompositePolicy("different-policy"))
+        self.assertEqual(report.aggregate_status, "policy_rejected")
+        mocked.assert_not_awaited()
+
+    async def test_invalid_timestamp_prevents_key_history_evaluation(self):
+        with patch("gilts_continuity.cpie020.validate_rfc3161_timestamp",
+                   new=AsyncMock(return_value=TimestampValidation("timestamp_validation_failed", None, None, None, "bad"))):
+            report=await validate_composite_evidence(
+                archive=self.archive, policy=self.policy, trusted_archive_keys=self.archive_trust,
+                timestamp_token=b"bad", trusted_tsa_roots=[b"root"],
+                tsa_validation_time=datetime.now(timezone.utc), trusted_evidence_issuers=self.issuer_trust,
+                registry_keys=self.registry_trust, expected_linkage_ref=self.linkage, expected_context=self.context)
+        self.assertEqual(report.aggregate_status, "untrusted_time")
+        self.assertNotIn("issuer_key_history", [x.name for x in report.components])
+
+    async def test_tampered_evidence_detected_by_archive_integrity(self):
+        from dataclasses import replace
+        from gilts_continuity.cpie018 import ArchiveArtifact
+        items=list(self.archive.artifacts)
+        target=next(i for i,x in enumerate(items) if x.role=="evidence")
+        items[target]=ArchiveArtifact("evidence", b"changed")
+        changed=replace(self.archive, artifacts=tuple(items))
+        report, mocked=await self.run_valid(archive=changed)
+        self.assertEqual(report.aggregate_status, "invalid")
+        mocked.assert_not_awaited()
+
+    async def test_attestation_must_commit_exact_evidence_bytes(self):
+        bad=create_evidence_attestation(
+            linkage_ref=self.linkage, evidence_type="biological_lab", source_domain="bio-lab",
+            issuer_id="lab-a", key_id="lab-key", commitment=hashlib.sha256(b"other").hexdigest(),
+            issued_at=self.signing_time-100, expires_at=self.signing_time+100,
+            context=self.context, nonce="other-nonce", private_key=self.issuer_key)
+        from dataclasses import replace
+        from gilts_continuity.cpie018 import create_evidence_archive
+        archive=create_evidence_archive(archive_id="archive-002",evidence_id="evidence-002",
+            policy_id="policy-v1",created_at=self.signing_time,signer_key_id="archive-key",
+            private_key=self.archive_key,evidence=self.evidence,
+            issuer_attestation=encode_evidence_attestation(bad),
+            key_status_history=encode_key_status_history(self.history))
+        report,_=await self.run_valid(archive=archive)
+        self.assertEqual(report.aggregate_status,"invalid")
+        self.assertIn("evidence_commitment_mismatch",[x.status for x in report.components])
+
+    async def test_key_compromise_at_signing_time_invalidates(self):
+        active=self.history[0]
+        compromised=create_key_status_event(registry_id="registry",sequence=2,issuer_id="lab-a",
+            key_id="lab-key",status="compromised",effective_at=self.signing_time-10,
+            recorded_at=self.signing_time-5,previous_event_id=active.event_id,private_key=self.registry_key)
+        from dataclasses import replace
+        from gilts_continuity.cpie018 import create_evidence_archive
+        archive=create_evidence_archive(archive_id="archive-003",evidence_id="evidence-003",
+            policy_id="policy-v1",created_at=self.signing_time,signer_key_id="archive-key",
+            private_key=self.archive_key,evidence=self.evidence,
+            issuer_attestation=encode_evidence_attestation(self.attestation),
+            key_status_history=encode_key_status_history((active,compromised)))
+        report,_=await self.run_valid(archive=archive)
+        self.assertEqual(report.aggregate_status,"invalid")
+        self.assertIn("key_compromised_at_signing_time",[x.status for x in report.components])
+
+    async def test_unknown_compromise_time_is_ambiguous(self):
+        active=self.history[0]
+        unknown=create_key_status_event(registry_id="registry",sequence=2,issuer_id="lab-a",
+            key_id="lab-key",status="compromise_time_unknown",effective_at=None,
+            recorded_at=self.signing_time-5,previous_event_id=active.event_id,private_key=self.registry_key)
+        from gilts_continuity.cpie018 import create_evidence_archive
+        archive=create_evidence_archive(archive_id="archive-004",evidence_id="evidence-004",
+            policy_id="policy-v1",created_at=self.signing_time,signer_key_id="archive-key",
+            private_key=self.archive_key,evidence=self.evidence,
+            issuer_attestation=encode_evidence_attestation(self.attestation),
+            key_status_history=encode_key_status_history((active,unknown)))
+        report,_=await self.run_valid(archive=archive)
+        self.assertEqual(report.aggregate_status,"historically_ambiguous")
+
+    async def test_required_witness_never_accepted_without_verifier(self):
+        report,_=await self.run_valid(policy=CompositePolicy("policy-v1",require_witness=True))
+        self.assertEqual(report.aggregate_status,"witness_unconfirmed")
+
+    async def test_wrong_scope_attestation_rejected(self):
+        report,_=await self.run_valid(expected_linkage_ref="other-link")
+        self.assertEqual(report.aggregate_status,"invalid")
+
+    async def test_attestation_expired_at_timestamp(self):
+        expired=create_evidence_attestation(
+            linkage_ref=self.linkage,evidence_type="biological_lab",source_domain="bio-lab",
+            issuer_id="lab-a",key_id="lab-key",commitment=hashlib.sha256(self.evidence).hexdigest(),
+            issued_at=self.signing_time-200,expires_at=self.signing_time-1,
+            context=self.context,nonce="expired-nonce",private_key=self.issuer_key)
+        from gilts_continuity.cpie018 import create_evidence_archive
+        archive=create_evidence_archive(archive_id="archive-005",evidence_id="evidence-005",
+            policy_id="policy-v1",created_at=self.signing_time,signer_key_id="archive-key",
+            private_key=self.archive_key,evidence=self.evidence,
+            issuer_attestation=encode_evidence_attestation(expired),
+            key_status_history=encode_key_status_history(self.history))
+        report,_=await self.run_valid(archive=archive)
+        self.assertEqual(report.aggregate_status,"incomplete")
+
+
+if __name__ == "__main__":
+    unittest.main()
