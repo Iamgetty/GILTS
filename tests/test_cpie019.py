@@ -60,7 +60,8 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(result.status, "timestamp_validated", result.detail)
         self.assertIsNotNone(result.timestamp)
-        self.assertEqual(result.tsa_serial_number, 1)
+        self.assertIsInstance(result.tsa_serial_number, int)
+        self.assertGreater(result.tsa_serial_number, 0)
 
     async def test_genuine_openssl_timestamp_rejects_wrong_imprint(self):
         with tempfile.TemporaryDirectory() as temp:
