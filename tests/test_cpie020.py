@@ -18,7 +18,7 @@ from gilts_continuity.cpie020 import (
 from gilts_continuity.cpie018 import compute_core_archive_commitment
 from gilts_continuity.cpie021 import create_archive_witness_attestation
 from gilts_continuity.cpie022 import archive_commitment_leaf, create_archive_inclusion_proof
-from gilts_continuity.merkle import tree_hash
+from gilts_continuity.merkle import tree_hash, consistency_proof
 from gilts_continuity.tree_head import create_signed_tree_head
 
 
@@ -221,7 +221,10 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
                 for name, key in witness_keys.items()
             }
             leaves = [b"prior-checkpoint-event", archive_commitment_leaf(commitment), b"later-checkpoint-event"]
-            head = create_signed_tree_head(
+            older_head = create_signed_tree_head(
+                identity_ref="identity-001", tree_size=2, root_digest=tree_hash(leaves[:2]),
+                timestamp=witness_now - 1, key_id="publisher", private_key=publisher)
+            target_head = create_signed_tree_head(
                 identity_ref="identity-001", tree_size=len(leaves), root_digest=tree_hash(leaves),
                 timestamp=witness_now, key_id="publisher", private_key=publisher)
             witness_attestations = [
@@ -229,11 +232,19 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
                     identity_ref="identity-001", purpose_context=self.context,
                     archive_commitment_sha256=commitment, challenge="fresh-e2e-challenge",
                     issued_at=witness_now - 1, expires_at=witness_now + 300,
-                    witness_id=name, tree_head=head, private_key=key)
-                for name, key in witness_keys.items()
+                    witness_id="witness-a", tree_head=older_head, private_key=witness_keys["witness-a"]),
+                create_archive_witness_attestation(
+                    identity_ref="identity-001", purpose_context=self.context,
+                    archive_commitment_sha256=commitment, challenge="fresh-e2e-challenge",
+                    issued_at=witness_now - 1, expires_at=witness_now + 300,
+                    witness_id="witness-b", tree_head=target_head, private_key=witness_keys["witness-b"]),
             ]
             inclusion = create_archive_inclusion_proof(
                 commitment_sha256=commitment, leaf_index=1, tree_leaves=leaves)
+            consistency = consistency_proof(2, leaves)
+            consistency_proofs = {
+                (2, older_head.root_digest, len(leaves), target_head.root_digest): consistency,
+            }
             report = await validate_composite_evidence(
                 archive=archive, policy=CompositePolicy("policy-v1", require_witness=True),
                 trusted_archive_keys=self.archive_trust, timestamp_token=token,
@@ -244,6 +255,7 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
                 trusted_witnesses=witness_trust, trusted_publishers=publisher_trust,
                 witness_identity_ref="identity-001", witness_challenge="fresh-e2e-challenge",
                 witness_now=witness_now, archive_inclusion_proof=inclusion,
+                witness_consistency_proofs=consistency_proofs,
             )
         self.assertEqual(report.aggregate_status, "valid", [(item.name, item.status, item.detail) for item in report.components])
         statuses = {item.name: item.status for item in report.components}
