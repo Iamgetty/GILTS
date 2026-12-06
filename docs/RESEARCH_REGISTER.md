@@ -25,6 +25,7 @@ This register is the canonical index. Conversation-derived drafts are not peer-r
 | R019 | Merkle-Based Continuity Reconstruction | CPIE-009 RFC 9162-style consistency proof implementation; CI passed on commit 3491a5f |
 | R020 | Cryptographically Verified Checkpoint Advancement | CPIE-010 proof-gated CPIE-008/CPIE-009 integration; 116-test repository CI passed |
 | R021 | Authenticated Tree-Head Envelopes and Deterministic Signature Transcripts | CPIE-011 signed tree-head envelope composed with CPIE-010; 133-test repository CI passed |
+| R022 | Rollback-Resistant Verifier State Through Independent Witness Floors | CPIE-012 SQLite-backed synthetic witness floors, challenge-bound receipts and quorum rollback detection; CI validation pending; adversarial quorum rollback limitation demonstrated |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
