@@ -29,7 +29,7 @@
 - [x] CPIE-008 witnessed checkpoint verification: distinct trusted witness quorum, authenticated split-view detection, stale checkpoint rejection, same-size fork and verified-extension gate; repository CI passed 99 tests.
 - [x] CPIE-009 RFC 9162-style Merkle tree hashing, consistency proof generation and verification; exhaustive synthetic size-pair tests added; CI passed on commit 3491a5f.
 - [x] CPIE-010 proof-gated witnessed checkpoint advancement: actual Merkle consistency path verified before accepting witness-backed checkpoint advancement; 116-test CI passed.
-- [ ] Persist checkpoint guard, recovery epoch, issuer revocation and witness state with independently anchored rollback-resistant semantics.\n- [ ] CPIE-011 authenticated tree-head envelope: sign identity scope, tree size, Merkle root, timestamp and publisher key ID using a versioned, domain-separated transcript; implementation and synthetic tests added, CI pending.
+- [ ] Persist checkpoint guard, recovery epoch, issuer revocation and witness state with independently anchored rollback-resistant semantics.\n- [x] CPIE-011 authenticated tree-head envelope: sign identity scope, tree size, Merkle root, timestamp and publisher key ID using a versioned, domain-separated transcript; composed with CPIE-010; 133-test CI passed.
 - [ ] Integrate AnonCreds revocation registries, status lists and non-revocation proofs; enforce authenticated status freshness.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [x] Integrate CPIE-009 consistency verification into signed CPIE-008 checkpoint advancement through CPIE-010.
