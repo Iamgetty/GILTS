@@ -74,14 +74,14 @@ GILTS currently includes:
 - a backend-neutral predicate request contract and canonical digest;
 - a synthetic AnonCreds v1 adapter that issues a test credential, creates a native predicate presentation and verifies it;
 - challenge derivation from the canonical GILTS request digest, including verifier-context binding;
-- tests that accept a true predicate, reject an unsatisfied predicate, reject a presentation under a different verifier context, and inspect the requested-proof disclosure structure.
+- tests that accept a true predicate, accept the equality boundary, reject an unsatisfied predicate, reject a presentation under a different verifier context, and inspect the requested-proof disclosure structure.
 
 The AnonCreds library—not custom GILTS cryptographic code—provides the actual proof system. The experiment is single-process and synthetic. A request digest, ordinary digital signature, salted commitment or boolean policy check must never be labelled a zero-knowledge proof.
 
 ## 9. Acceptance criteria and status
 
 - [x] genuine proof generation and verification using the AnonCreds v1 backend in a synthetic experiment;
-- [x] successful true-predicate test;
+- [x] successful true-predicate and equality-boundary tests;
 - [x] false-predicate presentation rejected;
 - [x] wrong-verifier-context presentation rejected through challenge binding;
 - [x] proof presentation's requested-proof structure does not reveal the hidden attribute;
