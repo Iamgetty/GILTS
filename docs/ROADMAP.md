@@ -40,7 +40,8 @@
 - [ ] Formalize correction-policy versioning, correction chains/cycles, and selective evidence disclosure.
 - [x] CPIE-016 purpose-scoped signed evidence attestations, issuer-to-domain scope enforcement, expiry and coverage/diversity reporting; full repository CI passed 184 tests in 7.912 seconds.\n- [x] CPIE-017 signed issuer-key status history, provider-availability separation and historical key-status evaluation; full repository CI passed 195 tests in 11.067 seconds (run 47697331841).\n- [ ] Integrate independent RFC 3161 timestamp verification and witnessed, rollback-resistant trust-registry snapshots.
 - [x] CPIE-018 portable evidence archive manifest, required historical trust artifacts and offline package-integrity verifier; full repository CI passed 205 tests in 13.493 seconds (run 47697690557).
-- [ ] Validate RFC 3161/CMS tokens, credential status and witness proofs inside archive packages.
+- [x] CPIE-019 RFC 3161 CMS/TSTInfo parsing and pyHanko validation adapter with explicit TSA roots, archived CRL/OCSP inputs, network fetching disabled and hard-fail revocation; six adapter tests added, genuine TSA-signed fixture still pending.
+- [ ] Validate credential status and witness proofs inside archive packages.
 - [ ] Add peer discovery, anti-eclipse analysis and larger partition-healing simulations.
 - [x] CPIE-012 external witness-floor prototype and challenge-bound quorum comparison; 146-test CI passed. [ ] Production rollback resistance still requires independently protected witness state and recovery.
 - [ ] Benchmark rotation, recovery and evidence reconstruction.
