@@ -46,6 +46,8 @@ class CompositePolicy:
             raise ValueError("required_evidence_types must contain non-empty strings")
         if len(set(self.required_evidence_types)) != len(self.required_evidence_types):
             raise ValueError("required_evidence_types must be unique")
+        if len(self.required_evidence_types) != 1:
+            raise ValueError("version 1 supports exactly one archived issuer attestation; multi-attestation aggregation is not implemented")
 
 
 @dataclass(frozen=True)
