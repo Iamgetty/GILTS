@@ -1,12 +1,75 @@
 import unittest
+import hashlib
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from asn1crypto import cms, tsp, core
-from gilts_continuity.cpie019 import validate_rfc3161_timestamp
+from gilts_continuity.cpie019 import validate_rfc3161_timestamp, _validate_rfc3161_timestamp
 
 
 class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
+    def genuine_openssl_token(self, directory: Path, payload: bytes):
+        openssl = shutil.which("openssl")
+        if openssl is None:
+            self.skipTest("OpenSSL executable is not installed")
+        key, cert = directory / "tsa.key", directory / "tsa.crt"
+        data, query = directory / "archive.bin", directory / "request.tsq"
+        response, config = directory / "response.tsr", directory / "tsa.cnf"
+        (directory / "serial").write_text("01\n", encoding="ascii")
+        data.write_bytes(payload)
+        subprocess.run([
+            openssl, "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+            "-keyout", str(key), "-out", str(cert), "-days", "2",
+            "-subj", "/CN=GILTS Synthetic TSA",
+            "-addext", "basicConstraints=critical,CA:FALSE",
+            "-addext", "keyUsage=critical,digitalSignature",
+            "-addext", "extendedKeyUsage=critical,timeStamping",
+        ], check=True, capture_output=True)
+        config.write_text(
+            "[ tsa ]\ndefault_tsa = tsa_config1\n[ tsa_config1 ]\n"
+            f"dir = {directory}\nserial = $dir/serial\ncrypto_device = builtin\n"
+            "signer_cert = $dir/tsa.crt\ncerts = $dir/tsa.crt\n"
+            "signer_key = $dir/tsa.key\nsigner_digest = sha256\n"
+            "default_policy = 1.2.3.4.1\ndigests = sha256\n"
+            "accuracy = secs:1\nordering = yes\ntsa_name = yes\ness_cert_id_chain = no\n",
+            encoding="ascii",
+        )
+        subprocess.run([openssl, "ts", "-query", "-data", str(data), "-sha256",
+                        "-cert", "-out", str(query)], check=True, capture_output=True)
+        subprocess.run([openssl, "ts", "-reply", "-queryfile", str(query),
+                        "-config", str(config), "-out", str(response)],
+                       check=True, capture_output=True)
+        token = tsp.TimeStampResp.load(response.read_bytes())["time_stamp_token"]
+        return token.dump(), cert.read_bytes()
+
+    async def test_genuine_openssl_timestamp_token_crypto_validation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            payload = b"GILTS CPIE-020 synthetic archive commitment fixture"
+            token, tsa_cert = self.genuine_openssl_token(Path(temp), payload)
+            result = await _validate_rfc3161_timestamp(
+                token_der=token, expected_imprint=hashlib.sha256(payload).digest(),
+                trusted_roots_der=[tsa_cert], validation_time=datetime.now(timezone.utc),
+                _revinfo_policy_name="no-revocation-test-only",
+            )
+        self.assertEqual(result.status, "timestamp_validated", result.detail)
+        self.assertIsNotNone(result.timestamp)
+        self.assertEqual(result.tsa_serial_number, 1)
+
+    async def test_genuine_openssl_timestamp_rejects_wrong_imprint(self):
+        with tempfile.TemporaryDirectory() as temp:
+            payload = b"GILTS CPIE-020 wrong-imprint fixture"
+            token, tsa_cert = self.genuine_openssl_token(Path(temp), payload)
+            result = await _validate_rfc3161_timestamp(
+                token_der=token, expected_imprint=hashlib.sha256(b"different").digest(),
+                trusted_roots_der=[tsa_cert], validation_time=datetime.now(timezone.utc),
+                _revinfo_policy_name="no-revocation-test-only",
+            )
+        self.assertEqual(result.status, "timestamp_validation_failed")
+
     def token(self, content_type="tst_info", algorithm="sha256", digest=b"x"*32):
         if content_type == "tst_info":
             payload = tsp.TSTInfo({"version":"v1","policy":"1.2.3","message_imprint":{"hash_algorithm":{"algorithm":algorithm},"hashed_message":digest},"serial_number":7,"gen_time":"20261206120000Z"})
