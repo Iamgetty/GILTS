@@ -29,8 +29,8 @@
 - [x] CPIE-008 witnessed checkpoint verification: distinct trusted witness quorum, authenticated split-view detection, stale checkpoint rejection, same-size fork and verified-extension gate; repository CI passed 99 tests.
 - [x] CPIE-009 RFC 9162-style Merkle tree hashing, consistency proof generation and verification; exhaustive synthetic size-pair tests added; CI passed on commit 3491a5f.
 - [x] CPIE-010 proof-gated witnessed checkpoint advancement: actual Merkle consistency path verified before accepting witness-backed checkpoint advancement; 116-test CI passed.
-- [ ] Persist checkpoint guard, recovery epoch, issuer revocation and witness state with independently anchored rollback-resistant semantics.
 - [x] CPIE-011 authenticated tree-head envelope: sign identity scope, tree size, Merkle root, timestamp and publisher key ID using a versioned, domain-separated transcript; composed with CPIE-010; 133-test CI passed.
+- [ ] Persist checkpoint guard, recovery epoch, issuer revocation and witness state with independently anchored rollback-resistant semantics.
 - [ ] Integrate AnonCreds revocation registries, status lists and non-revocation proofs; enforce authenticated status freshness.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [x] Integrate CPIE-009 consistency verification into signed CPIE-008 checkpoint advancement through CPIE-010.
@@ -38,12 +38,14 @@
 - [x] CPIE-014 causal evidence graph, independent domain signatures, partition-history union, missing-parent reporting, concurrent update preservation and same-domain fork detection; full repository CI passed 162 tests in 12.499 seconds.
 - [x] CPIE-015 claim-level semantic conflict classification: signed assertions and authority-bound corrections; full repository CI passed 171 tests in 9.834 seconds.
 - [ ] Formalize correction-policy versioning, correction chains/cycles, and selective evidence disclosure.
-- [x] CPIE-016 purpose-scoped signed evidence attestations, issuer-to-domain scope enforcement, expiry and coverage/diversity reporting; full repository CI passed 184 tests in 7.912 seconds.\n- [x] CPIE-017 signed issuer-key status history, provider-availability separation and historical key-status evaluation; full repository CI passed 195 tests in 11.067 seconds (run 47697331841).\n- [ ] Integrate independent RFC 3161 timestamp verification and witnessed, rollback-resistant trust-registry snapshots.
+- [x] CPIE-016 purpose-scoped signed evidence attestations, issuer-scope checks, expiry and coverage/diversity reporting; full repository CI passed 184 tests in 7.912 seconds.
+- [x] CPIE-017 signed issuer-key status history, provider-availability separation and historical key-status evaluation; full repository CI passed 195 tests in 11.067 seconds (run 47697331841).
 - [x] CPIE-018 portable evidence archive manifest, required historical trust artifacts and offline package-integrity verifier; full repository CI passed 205 tests in 13.493 seconds (run 47697690557).
-- [x] CPIE-019 RFC 3161 CMS/TSTInfo parsing and pyHanko validation adapter with explicit TSA roots, archived CRL/OCSP inputs, network fetching disabled and hard-fail revocation; six adapter tests added, genuine TSA-signed fixture still pending.
+- [ ] CPIE-019 RFC 3161 CMS/TSTInfo validation adapter: implementation and mocked tests under correction; genuine TSA-signed fixture and end-to-end cryptographic validation pending.
+- [x] CPIE-020 composite offline evidence validation research and protocol design (R030); implementation, tests and genuine TSA fixture pending.
 - [ ] Validate credential status and witness proofs inside archive packages.
 - [ ] Add peer discovery, anti-eclipse analysis and larger partition-healing simulations.
-- [x] CPIE-012 external witness-floor prototype and challenge-bound quorum comparison; 146-test CI passed. [ ] Production rollback resistance still requires independently protected witness state and recovery.
+- [x] CPIE-012 external witness-floor prototype and challenge-bound quorum comparison; 146-test CI passed. Production rollback resistance still requires independently protected witness state and recovery.
 - [ ] Benchmark rotation, recovery and evidence reconstruction.
 
 ## Phase 2 — Formal protocol
