@@ -32,6 +32,7 @@ async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byte
         from pyhanko.sign.validation.status import TimestampSignatureStatus
     except ImportError:
         return TimestampValidation("validator_unavailable", None, None, None, "Install the archival optional dependency.")
+    stage = "CMS parsing"
     try:
         ci = cms.ContentInfo.load(token_der)
         if ci["content_type"].native != "signed_data":
@@ -39,22 +40,26 @@ async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byte
         sd = ci["content"]
         if sd["encap_content_info"]["content_type"].native != "tst_info":
             return TimestampValidation("wrong_econtent_type", None, None, None, "CMS eContent must be id-ct-TSTInfo.")
+        stage = "trust-anchor parsing"
         trust_roots = [x509.Certificate.load(cert) for cert in roots]
+        stage = "validation-context construction"
         context = ValidationContext(trust_roots=trust_roots, moment=validation_time,
             allow_fetching=False, crls=list(archived_crls), ocsps=list(archived_ocsps),
             revinfo_policy=CertRevTrustPolicy(REQUIRE_REVINFO))
-        # pyHanko 0.37 returns constructor kwargs, not a status object.
+        stage = "pyHanko timestamp verification"
         status_kwargs = await validate_tst_signed_data(
             sd, context, expected_tst_imprint=lambda _hash_algorithm: expected_imprint)
+        stage = "timestamp-status construction"
         status = TimestampSignatureStatus(**status_kwargs)
+        stage = "timestamp-status evaluation"
         if not status.bottom_line:
             return TimestampValidation("timestamp_validation_failed", None, None, None,
                 "The TSA signature, certificate path, imprint or revocation policy was not accepted.")
+        stage = "TSTInfo extraction"
         tst = sd["encap_content_info"]["content"]
         return TimestampValidation("timestamp_validated", status.timestamp,
             int(tst["serial_number"].native), tst["policy"].dotted,
             "Delegated CMS signature, TSA path, imprint and supplied revocation checks passed.")
     except Exception as exc:
-        # Preserve only the exception class in public status; never include token or certificate data.
         return TimestampValidation("timestamp_validation_failed", None, None, None,
-            "Token validation failed (" + type(exc).__name__ + ").")
+            f"Token validation failed during {stage} ({type(exc).__name__}).")
