@@ -41,9 +41,10 @@
 - [x] CPIE-016 purpose-scoped signed evidence attestations, issuer-scope checks, expiry and coverage/diversity reporting; full repository CI passed 184 tests in 7.912 seconds.
 - [x] CPIE-017 signed issuer-key status history, provider-availability separation and historical key-status evaluation; full repository CI passed 195 tests in 11.067 seconds (run 47697331841).
 - [x] CPIE-018 portable evidence archive manifest, required historical trust artifacts and offline package-integrity verifier; full repository CI passed 205 tests in 13.493 seconds (run 47697690557).
-- [ ] CPIE-019 RFC 3161 CMS/TSTInfo validation adapter: implementation and mocked tests under correction; genuine TSA-signed fixture and end-to-end cryptographic validation pending.
-- [x] CPIE-020 composite offline evidence validation research and protocol design (R030); implementation, tests and genuine TSA fixture pending.
-- [ ] Validate credential status and witness proofs inside archive packages.
+- [x] CPIE-019 RFC 3161 CMS/TSTInfo validation adapter implemented with explicit trust roots, archived revocation inputs, offline fetching disabled and SHA-256-only profile; genuine TSA-signed fixture and end-to-end cryptographic validation pending.
+- [x] CPIE-020 composite offline evidence validation (R030): archive, timestamp, issuer attestation and historical key-state orchestration; mocked timestamp integration tests; genuine TSA fixture pending.
+- [x] CPIE-021 challenge-bound archive witness attestations (R031): binds CPIE-020 commitment, identity/purpose scope, challenge and publisher-signed checkpoint; integrated into CPIE-020 with fail-closed quorum policy; latest CI pending.
+- [ ] Validate credential status and witness proofs inside archive packages, including CPIE-021 inclusion-proof profile.
 - [ ] Add peer discovery, anti-eclipse analysis and larger partition-healing simulations.
 - [x] CPIE-012 external witness-floor prototype and challenge-bound quorum comparison; 146-test CI passed. Production rollback resistance still requires independently protected witness state and recovery.
 - [ ] Benchmark rotation, recovery and evidence reconstruction.
