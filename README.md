@@ -15,7 +15,7 @@ GILTS is an independent research and software project investigating privacy-pres
 - [CPIE-001 protocol](docs/protocols/CPIE-001.md)
 - [CPIE-002 protocol](docs/protocols/CPIE-002.md)
 - [CPIE-003 protocol](docs/protocols/CPIE-003.md)
-- [CPIE-004 protocol](docs/protocols/CPIE-004.md)
+- [CPIE-004 protocol](docs/protocols/CPIE-004.md)\n- [CPIE-005 protocol](docs/protocols/CPIE-005.md)\n- [R015 — Privacy-preserving identity continuity](docs/research/R015-privacy-preserving-identity-continuity.md)
 - [R012 — Independent-system continuity](docs/research/R012-independent-system-continuity.md)
 - [R013 — Recovery without original key](docs/research/R013-recovery-without-original-key.md)
 - [R014 — Reconstruction from partial evidence](docs/research/R014-reconstruction-from-partial-evidence.md)
@@ -31,7 +31,7 @@ python -m unittest discover -s tests -v
 python experiments/continuity_benchmark.py
 ```
 
-The synthetic prototype uses Ed25519 signatures and SHA-256 linked records. CPIE-002 adds dual-signed key succession and witness attestations. CPIE-003 adds threshold recovery approvals that do not require the original private key. CPIE-004 assembles a minimum digest-level evidence view from independently signed fragments and reports missing categories, dissent and quorum-backed conflicts.
+The synthetic prototype uses Ed25519 signatures and SHA-256 linked records. CPIE-002 adds dual-signed key succession and witness attestations. CPIE-003 adds threshold recovery approvals that do not require the original private key. CPIE-004 assembles a minimum digest-level evidence view from independently signed fragments and reports missing categories, dissent and quorum-backed conflicts. CPIE-005 adds context-scoped pseudonymous references and selective authenticated claim disclosure with holder-key binding; it is not a zero-knowledge proof implementation.
 
 These modules depend on external trust enrollment and policy. They do not implement distributed consensus, durable recovery state, claim truth verification, or production identity recovery. A cryptographic quorum does not by itself prove a real-world human identity.
 
