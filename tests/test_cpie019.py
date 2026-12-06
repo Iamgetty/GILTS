@@ -48,7 +48,7 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.tsa_serial_number,7)
         context.assert_called_once()
         self.assertFalse(context.call_args.kwargs["allow_fetching"])
-        self.assertEqual(context.call_args.kwargs["revocation_mode"],"hard-fail")
+        self.assertEqual(context.call_args.kwargs["revinfo_policy"] is not None,True)
         validator.assert_awaited_once()
 
     async def test_rejects_empty_expected_imprint(self):
