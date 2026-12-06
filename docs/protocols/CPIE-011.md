@@ -1,6 +1,6 @@
 # CPIE-011 — Authenticated Merkle Tree-Head Envelope
 
-**Status:** Protocol v0.1 research draft; synthetic Ed25519 implementation; CI validation pending.
+**Status:** Protocol v0.1; synthetic Ed25519 implementation composed with CPIE-010; 133-test repository CI passed.
 
 ## Purpose
 
@@ -37,6 +37,6 @@ The verifier:
 
 RFC 8785 JCS and RFC 8949 deterministic CBOR are established approaches to deterministic structured-data serialization. CPIE-011's fixed transcript is intentionally narrower and does not claim to replace either standard. A future interoperable event format should select and profile an existing standard.
 
-## Limitations
+## Integrated verifier operation\n\n`verify_authenticated_witnessed_checkpoint(...)` composes publisher-signature verification, CPIE-010 Merkle consistency verification and the configured witness quorum. Synthetic tests confirm that all three layers are required.\n\n## Limitations
 
 A valid signature proves that the configured publisher key signed this tuple. It does not prove publisher honesty, event truth, freshness, append-only continuity or human identity. CPIE-010 consistency verification and a durable verifier-held trusted floor remain necessary. Publisher-key lifecycle and cross-language test vectors are not yet complete.
