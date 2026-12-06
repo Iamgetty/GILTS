@@ -1,6 +1,6 @@
 # CPIE-016 — Independent Evidence Attestations and Coverage
 
-**Status:** v0.1 synthetic prototype; CI validation pending.
+**Status:** v0.1 synthetic prototype; full repository CI passed 184 tests in 7.912 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47694820940).
 
 ## Purpose
 
