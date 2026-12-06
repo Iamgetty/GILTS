@@ -1,6 +1,6 @@
 # CPIE-020 — Composite Offline Evidence Validation
 
-**Status:** Design draft; core commitment primitive implemented, composite orchestration and end-to-end fixture pending  
+**Status:** Composite orchestration implemented; CPIE-021 witness verification integrated; genuine TSA fixture pending  
 **Research paper:** R030  
 **Protocol version:** 0.1-draft
 
@@ -90,3 +90,14 @@ The current implementation validates archive integrity before computing the core
 Witness verification is not integrated. The API does not accept a caller-provided witness-success flag. Required witness policy therefore returns `witness_unconfirmed`; a supplied optional witness attachment is reported as unverified and yields `valid_with_optional_gaps`. This is intentional fail-closed behavior.
 
 Synthetic integration tests mock CPIE-019 timestamp validation. They establish stage ordering and composition behavior, not real TSA signature validation. A genuine TSA-signed fixture and a cryptographic witness-bundle verifier remain acceptance requirements.
+
+
+## 12. CPIE-021 witness integration
+
+CPIE-020 now accepts detached CPIE-021 witness attestations and explicit witness/publisher trust registries, identity scope, fresh challenge and verification time. The policy field `required_witness_quorum` defines the distinct-key threshold. Required witness verification fails closed if any of these inputs are missing or if CPIE-021 does not establish the quorum.
+
+The verifier compares the witness-attested archive commitment to the locally recomputed CPIE-020 commitment. It also checks purpose context against the expected composite context. Optional witness evidence that cannot be verified yields `valid_with_optional_gaps`; a required failed quorum yields `witness_unconfirmed`.
+
+CPIE-021 v1 currently requires every counted witness to sign the same publisher-authenticated tree head. Same-size conflicting roots are reported as a fork; differing checkpoint sizes are not ordered without a consistency proof. CPIE-021 v1 is an attestation binding, not a Merkle inclusion proof: it does not prove that the archive commitment is a leaf in the publisher's tree.
+
+The old CPIE-018 optional `witness_bundle` artifact is not used by the CPIE-020 core profile. Witness statements are detached inputs. The composite verifier does not accept a caller-provided witness-success boolean.
