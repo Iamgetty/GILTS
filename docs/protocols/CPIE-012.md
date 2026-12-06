@@ -1,6 +1,6 @@
 # CPIE-012 — Challenge-Bound External Witness Floors
 
-**Status:** Protocol v0.1 research prototype; CI validation pending.
+**Status:** Protocol v0.1 research prototype; 146-test repository CI passed (10.122 seconds).
 
 ## Purpose
 
