@@ -211,7 +211,7 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
         commitment = compute_core_archive_commitment(archive, self.archive_trust).hex()
         with tempfile.TemporaryDirectory() as temp:
             token, tsa_root_der, tsa_crl_der = create_genuine_openssl_timestamp(
-                Path(temp), bytes.fromhex(commitment))
+                Path(temp), bytes.fromhex(commitment), precomputed_sha256=True)
             witness_now = int(datetime.now(timezone.utc).timestamp())
             publisher = Ed25519PrivateKey.generate()
             publisher_trust = {"publisher": publisher.public_key().public_bytes_raw()}
@@ -245,7 +245,7 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
                 witness_identity_ref="identity-001", witness_challenge="fresh-e2e-challenge",
                 witness_now=witness_now, archive_inclusion_proof=inclusion,
             )
-        self.assertEqual(report.aggregate_status, "valid", report.explanation)
+        self.assertEqual(report.aggregate_status, "valid", [(item.name, item.status, item.detail) for item in report.components])
         statuses = {item.name: item.status for item in report.components}
         self.assertEqual(statuses["timestamp"], "timestamp_validated")
         self.assertEqual(statuses["witness"], "witness_quorum_verified")
