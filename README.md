@@ -7,8 +7,8 @@ GILTS is an independent research and software project investigating privacy-pres
 > **Status:** early-stage research and synthetic prototype. Proposed global capabilities are not implemented or demonstrated.
 
 ## Start here
-- [Project charter](docs/PROJECT_CHARTER.md)
-- [Research register R001–R033](docs/RESEARCH_REGISTER.md)
+- [Project charter](docs/PROJECT_CHARTER.md)\n- [CPIE-024 witness diversity protocol](docs/protocols/CPIE-024.md)\n- [R034 — Independent witness trust and anti-eclipse research](docs/research/R034-independent-witness-trust-anti-eclipse.md)
+- [Research register R001–R034](docs/RESEARCH_REGISTER.md)
 - [Proposed architecture](docs/ARCHITECTURE.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Roadmap](docs/ROADMAP.md)
