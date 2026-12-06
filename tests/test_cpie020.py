@@ -1,10 +1,13 @@
 import hashlib
 import unittest
+import tempfile
+from pathlib import Path
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, patch
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from gilts_continuity.evidence import create_evidence_attestation, TrustedEvidenceIssuer
+from rfc3161_fixture import create_genuine_openssl_timestamp
 from gilts_continuity.cpie017 import create_key_status_event
 from gilts_continuity.cpie018 import create_evidence_archive
 from gilts_continuity.cpie019 import TimestampValidation
@@ -186,6 +189,68 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report.aggregate_status, "valid")
         self.assertEqual(report.components[-2].status, "witness_quorum_verified")
         self.assertEqual(report.components[-1].status, "archive_inclusion_verified")
+
+    async def test_full_composite_with_genuine_timestamp_witness_and_inclusion(self):
+        now = int(datetime.now(timezone.utc).timestamp())
+        evidence = b"synthetic end-to-end archived laboratory evidence"
+        attestation = create_evidence_attestation(
+            linkage_ref=self.linkage, evidence_type="biological_lab", source_domain="bio-lab",
+            issuer_id="lab-a", key_id="lab-key", commitment=hashlib.sha256(evidence).hexdigest(),
+            issued_at=now - 120, expires_at=now + 3600, context=self.context,
+            nonce="genuine-tsa-integration-nonce", private_key=self.issuer_key)
+        active = create_key_status_event(
+            registry_id="registry", sequence=1, issuer_id="lab-a", key_id="lab-key",
+            status="active", effective_at=now - 600, recorded_at=now - 500,
+            previous_event_id=None, private_key=self.registry_key)
+        archive = create_evidence_archive(
+            archive_id="archive-genuine-tsa", evidence_id="evidence-genuine-tsa",
+            policy_id="policy-v1", created_at=now, signer_key_id="archive-key",
+            private_key=self.archive_key, evidence=evidence,
+            issuer_attestation=encode_evidence_attestation(attestation),
+            key_status_history=encode_key_status_history((active,)))
+        commitment = compute_core_archive_commitment(archive, self.archive_trust).hex()
+        with tempfile.TemporaryDirectory() as temp:
+            token, tsa_root_der, tsa_crl_der = create_genuine_openssl_timestamp(
+                Path(temp), bytes.fromhex(commitment))
+            witness_now = int(datetime.now(timezone.utc).timestamp())
+            publisher = Ed25519PrivateKey.generate()
+            publisher_trust = {"publisher": publisher.public_key().public_bytes_raw()}
+            witness_keys = {name: Ed25519PrivateKey.generate() for name in ("witness-a", "witness-b")}
+            witness_trust = {
+                name: key.public_key().public_bytes_raw()
+                for name, key in witness_keys.items()
+            }
+            leaves = [b"prior-checkpoint-event", archive_commitment_leaf(commitment), b"later-checkpoint-event"]
+            head = create_signed_tree_head(
+                identity_ref="identity-001", tree_size=len(leaves), root_digest=tree_hash(leaves),
+                timestamp=witness_now, key_id="publisher", private_key=publisher)
+            witness_attestations = [
+                create_archive_witness_attestation(
+                    identity_ref="identity-001", purpose_context=self.context,
+                    archive_commitment_sha256=commitment, challenge="fresh-e2e-challenge",
+                    issued_at=witness_now - 1, expires_at=witness_now + 300,
+                    witness_id=name, tree_head=head, private_key=key)
+                for name, key in witness_keys.items()
+            ]
+            inclusion = create_archive_inclusion_proof(
+                commitment_sha256=commitment, leaf_index=1, tree_leaves=leaves)
+            report = await validate_composite_evidence(
+                archive=archive, policy=CompositePolicy("policy-v1", require_witness=True),
+                trusted_archive_keys=self.archive_trust, timestamp_token=token,
+                trusted_tsa_roots=[tsa_root_der], tsa_validation_time=datetime.now(timezone.utc),
+                archived_crls=[tsa_crl_der], trusted_evidence_issuers=self.issuer_trust,
+                registry_keys=self.registry_trust, expected_linkage_ref=self.linkage,
+                expected_context=self.context, witness_attestations=witness_attestations,
+                trusted_witnesses=witness_trust, trusted_publishers=publisher_trust,
+                witness_identity_ref="identity-001", witness_challenge="fresh-e2e-challenge",
+                witness_now=witness_now, archive_inclusion_proof=inclusion,
+            )
+        self.assertEqual(report.aggregate_status, "valid", report.explanation)
+        statuses = {item.name: item.status for item in report.components}
+        self.assertEqual(statuses["timestamp"], "timestamp_validated")
+        self.assertEqual(statuses["witness"], "witness_quorum_verified")
+        self.assertEqual(statuses["archive_inclusion"], "archive_inclusion_verified")
+        self.assertEqual(statuses["issuer_key_history"], "issuer_key_history_valid")
 
     async def test_required_witness_quorum_without_inclusion_fails_closed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
