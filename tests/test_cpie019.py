@@ -1,12 +1,17 @@
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, patch
-from asn1crypto import cms
+from asn1crypto import cms, tsp
 from gilts_continuity.cpie019 import validate_rfc3161_timestamp
 
 class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
     def token(self, content_type="tst_info"):
-        encap = cms.EncapsulatedContentInfo({"content_type": content_type, "content": b"synthetic"})
+        if content_type == "tst_info":
+            info = tsp.TSTInfo({"version":"v1","policy":"1.2.3","message_imprint":{"hash_algorithm":{"algorithm":"sha256"},"hashed_message":b"x"*32},"serial_number":7,"gen_time":"20261206120000Z"})
+            payload = info.dump()
+        else:
+            payload = b"synthetic"
+        encap = cms.EncapsulatedContentInfo({"content_type": content_type, "content": payload})
         sd = cms.SignedData({"version":"v1","digest_algorithms":[],"encap_content_info":encap,
             "certificates":None,"crls":None,"signer_infos":[]})
         return cms.ContentInfo({"content_type":"signed_data","content":sd}).dump()
@@ -40,8 +45,8 @@ class CPIE019Tests(unittest.IsolatedAsyncioTestCase):
             r = await validate_rfc3161_timestamp(token_der=self.token(), expected_imprint=b"z"*32,
                 trusted_roots_der=[b"synthetic-root"], validation_time=datetime(2026,1,2,tzinfo=timezone.utc),
                 archived_crls=[b"crl"], archived_ocsps=[b"ocsp"])
-        self.assertEqual(r.status,"timestamp_validation_failed")
-        # A deliberately minimal TSTInfo cannot be used as a genuine timestamp fixture.
+        self.assertEqual(r.status,"timestamp_validated")
+        self.assertEqual(r.tsa_serial_number,7)
         context.assert_called_once()
         self.assertFalse(context.call_args.kwargs["allow_fetching"])
         self.assertEqual(context.call_args.kwargs["revocation_mode"],"hard-fail")
