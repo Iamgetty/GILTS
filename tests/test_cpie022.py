@@ -81,6 +81,18 @@ class CPIE022Tests(unittest.TestCase):
         self.assertFalse(decision.accepted)
         self.assertEqual(decision.status, "malformed_inclusion_proof")
 
+    def test_boolean_indices_and_sizes_rejected(self):
+        bad_index = verify_archive_inclusion_proof(
+            replace(self.proof, leaf_index=True),
+            expected_commitment_sha256=self.commitment,
+            expected_tree_size=5, expected_tree_root=tree_hash(self.leaves),
+        )
+        bad_size = self.verify(expected_tree_size=True)
+        self.assertFalse(bad_index.accepted)
+        self.assertFalse(bad_size.accepted)
+        self.assertEqual(bad_index.status, "malformed_inclusion_proof")
+        self.assertEqual(bad_size.status, "malformed_inclusion_proof")
+
 
 if __name__ == "__main__":
     unittest.main()
