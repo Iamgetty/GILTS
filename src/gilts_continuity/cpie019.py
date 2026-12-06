@@ -1,4 +1,4 @@
-"""CPIE-019 RFC 3161 timestamp validation adapter."""
+""""CPIE-019 RFC 3161 timestamp validation adapter."""
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Iterable
@@ -42,7 +42,12 @@ async def validate_rfc3161_timestamp(*, token_der: bytes, expected_imprint: byte
         context = ValidationContext(trust_roots=trust_roots, moment=validation_time,
             allow_fetching=False, crls=list(archived_crls), ocsps=list(archived_ocsps),
             revinfo_policy=CertRevTrustPolicy(REQUIRE_REVINFO))
-        status = await validate_tst_signed_data(sd, context, expected_tst_imprint=expected_imprint)
+        # pyHanko 0.35+ expects a digest-provider callback, not raw digest bytes.
+        status = await validate_tst_signed_data(
+            sd, context, expected_tst_imprint=lambda _hash_algorithm: expected_imprint)
+        if not status.bottom_line:
+            return TimestampValidation("timestamp_validation_failed", None, None, None,
+                "The TSA signature, certificate path, imprint or revocation policy was not accepted.")
         tst = sd["encap_content_info"]["content"]
         return TimestampValidation("timestamp_validated", status.timestamp,
             int(tst["serial_number"].native), tst["policy"].dotted,
