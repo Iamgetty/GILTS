@@ -11,15 +11,16 @@ DER RFC 3161 CMS TimeStampToken; expected message-imprint digest; explicit trust
 2. Require timezone-aware validation time and explicit trust anchors.
 3. Parse CMS ContentInfo and require SignedData.
 4. Require encapsulated content type id-ct-TSTInfo.
-5. Build pyhanko-certvalidator ValidationContext with explicit roots, archived revocation material, allow_fetching=false and hard-fail revocation.
+5. Build pyhanko-certvalidator ValidationContext with explicit roots, archived revocation material, allow_fetching=false and CertRevTrustPolicy(REQUIRE_REVINFO).
 6. Delegate token signature, TSA path and message-imprint validation to pyHanko.
-7. Return timestamp metadata only after delegated success.
+7. Construct TimestampSignatureStatus from the returned status keyword arguments and accept only a positive bottom_line result.
+8. Return timestamp metadata only after delegated success.
 
 ## Outcomes
 missing_trust_anchors; invalid_expected_imprint; invalid_validation_time; malformed_token; wrong_content_type; wrong_econtent_type; timestamp_validation_failed; timestamp_validated.
 
 ## Security semantics
-Success means the delegated validator accepted the token for the expected imprint under the supplied trust and revocation context. It does not prove evidence truth, human identity or the correctness of trust-anchor selection. Network fetching is disabled.
+Success means the delegated validator accepted the token for the expected imprint under the supplied trust and revocation context. It does not prove evidence truth, human identity or the correctness of trust-anchor selection. Network fetching is disabled. REQUIRE_REVINFO enforces the configured requirement for revocation information; missing historical material can therefore prevent acceptance.
 
 ## Limitations
-Unit tests mock the delegated cryptographic validator. Genuine TSA-signed DER fixtures, certificate/revocation interoperability tests, archival renewal and algorithm-deprecation handling remain required.
+Unit tests mock the delegated cryptographic validator and the status-object factory. Genuine TSA-signed DER fixtures, certificate/revocation interoperability tests, archival renewal and algorithm-deprecation handling remain required.
