@@ -6,7 +6,7 @@ trusted checkpoint. Does not persist verifier state or provide consensus.
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Mapping
-from .distributed import WitnessAttestation, find_checkpoint_conflicts, verify_witness_quorum
+from .distributed import WitnessAttestation, verify_witness_quorum
 
 @dataclass(frozen=True)
 class AnchorDecision:
@@ -16,6 +16,17 @@ class AnchorDecision:
     checkpoint_size: int
     head_digest: str
     valid_witnesses: tuple[str, ...] = ()
+
+def _trusted_heads_by_size(attestations: list[WitnessAttestation], trusted_witnesses: Mapping[str, bytes]) -> dict[int, set[str]]:
+    """Return only heads supported by at least one valid configured witness."""
+    grouped: dict[tuple[int, str], list[WitnessAttestation]] = {}
+    for item in attestations:
+        grouped.setdefault((item.checkpoint_size, item.head_digest), []).append(item)
+    trusted: dict[int, set[str]] = {}
+    for (size, head), items in grouped.items():
+        if verify_witness_quorum(items, trusted_witnesses, 1).accepted:
+            trusted.setdefault(size, set()).add(head)
+    return trusted
 
 def verify_witnessed_checkpoint(*, identity_ref: str, checkpoint_size: int,
     head_digest: str, attestations: list[WitnessAttestation],
@@ -35,8 +46,8 @@ def verify_witnessed_checkpoint(*, identity_ref: str, checkpoint_size: int,
     if isinstance(required_quorum, bool) or not isinstance(required_quorum, int) or required_quorum < 1:
         raise ValueError("required_quorum must be a positive integer")
     observed = [item for item in attestations if item.identity_ref == identity_ref]
-    conflicts = find_checkpoint_conflicts(observed)
-    if (identity_ref, checkpoint_size) in conflicts:
+    trusted_heads = _trusted_heads_by_size(observed, trusted_witnesses)
+    if len(trusted_heads.get(checkpoint_size, set())) > 1:
         return AnchorDecision(False, "split_view_detected", identity_ref, checkpoint_size, head_digest)
     matching = [item for item in observed if item.checkpoint_size == checkpoint_size and item.head_digest == head_digest]
     quorum = verify_witness_quorum(matching, trusted_witnesses, required_quorum)
