@@ -2,8 +2,10 @@ import unittest
 
 try:
     import anoncreds  # noqa: F401
+    from anoncreds import AnoncredsError
 except ImportError:
     anoncreds = None
+    AnoncredsError = Exception
 
 from experiments.cpie006_anoncreds_predicate import run_synthetic_age_predicate
 
@@ -18,7 +20,7 @@ class AnonCredsPredicateIntegrationTests(unittest.TestCase):
 
     def test_false_predicate_cannot_be_presented(self):
         # AnonCreds must refuse to construct a proof for an unsatisfied predicate.
-        with self.assertRaises(Exception):
+        with self.assertRaises(AnoncredsError):
             run_synthetic_age_predicate(age_years=16, threshold=18)
 
 
