@@ -148,3 +148,29 @@ GILTS-CPIE-020-ARCHIVE-COMMITMENT-v1 || 0x00 || canonical_core_manifest_transcri
 The timestamp token is generated only after this commitment exists. A detached witness attachment must independently authenticate the same commitment and identity/purpose scope. An outer package index may hash detached attachments for transport integrity, but it is not part of the timestamped core commitment. Under this profile, CPIE-020 rejects core archives containing CPIE-018 optional timestamp-token or witness-bundle roles.
 
 This correction supersedes the earlier generic reference to an archive manifest that may itself contain optional timestamp and witness artifacts. The implementation now exposes `compute_core_archive_commitment` from `gilts_continuity.cpie018` and the package root. It first verifies the archive against the supplied archive-signer trust map, then requires exactly the three core roles and computes SHA-256 over the versioned domain separator, CPIE-018 canonical manifest transcript and exact archive signature bytes. The helper returns a 32-byte digest and rejects untrusted, modified or attachment-bearing archives. Dedicated unit tests were added; CI outcome is pending.
+
+
+## Implementation update — CPIE-020 orchestration prototype
+
+**Status:** first composite orchestration implementation committed; synthetic integration tests pending CI; genuine TSA fixture remains pending.
+
+The repository now contains `src/gilts_continuity/cpie020.py` and exports its public API from the package root. The implementation adds:
+
+- Typed `CompositePolicy`, `ComponentResult` and `CompositeValidationReport` records.
+- Strict JSON decoding with duplicate-member rejection for CPIE-016 issuer attestations and CPIE-017 key-status event histories archived as bytes.
+- Canonical serializers so the typed records can be encoded into the CPIE-018 core archive and decoded without accepting caller-supplied typed objects that differ from archived bytes.
+- Ordered verification: CPIE-018 archive integrity; CPIE-020 core commitment; CPIE-019 detached timestamp validation against that commitment; CPIE-016 issuer signature, scope and evidence-byte commitment; CPIE-017 historical key status at the accepted timestamp's generation time.
+- Early termination when archive integrity or timestamp trust fails. Archive creation time and verifier wall-clock time are never substituted for trusted signing time.
+- Conservative aggregate outcomes for invalid, incomplete, historically ambiguous, untrusted-time, policy-rejected and witness-unconfirmed states.
+
+The attestation commitment is checked against SHA-256 of the exact archived evidence bytes. Issuer-key history is evaluated at RFC 3161 genTime only after the timestamp adapter reports success. A timestamp failure prevents key-history evaluation. The archive policy identifier must match the verifier policy.
+
+### Witness limitation
+
+The implementation intentionally does not accept a caller-supplied boolean or arbitrary pre-verified witness result. There is not yet an integrated cryptographic witness-bundle parser/verifier bound to the CPIE-020 archive commitment and identity/purpose scope. If policy requires witnesses, the report returns `witness_unconfirmed`; if an optional witness attachment exists, it remains explicitly unverified and the report returns `valid_with_optional_gaps`. No witness success is fabricated.
+
+### Test evidence and limitations
+
+The new synthetic integration tests exercise valid orchestration using a mocked CPIE-019 timestamp validator, missing/invalid timestamp short-circuiting, policy mismatch, archive tampering, exact evidence commitment binding, issuer-key compromise and unknown-compromise ambiguity, required-witness refusal, scope mismatch and attestation expiry. These tests verify orchestration and stage ordering only. They do not verify a genuine RFC 3161 token, and they do not establish real-world observation truth, identity linkage, provider independence or production readiness.
+
+The policy currently supports a single required evidence type for this archive's single issuer attestation. Multi-attestation aggregation, signed policy distribution, integrated witness verification, deterministic canonical report serialization and a genuine TSA-signed fixture remain future work.
