@@ -2,7 +2,7 @@
 
 **Research identifier:** R030  
 **Protocol workstream:** CPIE-020  
-**Status:** Design specification and implementation plan; not yet experimentally validated  
+**Status:** Design specification; core-archive commitment primitive implemented, composite orchestration pending  
 **Scope:** Synthetic, offline verification of an archived evidence package and its historical trust context
 
 ## Abstract
@@ -110,7 +110,7 @@ The verifier should process only the archive artifacts and trust metadata requir
 
 ## Limitations
 
-This design does not provide global consensus, automatic conflict adjudication, a secure hardware root, rollback-proof local storage, proof of biological identity, location truth, telecom truth, device-owner attribution or legal admissibility. It does not claim novel timestamping, PKI, Merkle trees, Ed25519, witness quorums or credential formats. No implementation or CI result is claimed by this design note.
+This design does not provide global consensus, automatic conflict adjudication, a secure hardware root, rollback-proof local storage, proof of biological identity, location truth, telecom truth, device-owner attribution or legal admissibility. It does not claim novel timestamping, PKI, Merkle trees, Ed25519, witness quorums or credential formats. The commitment primitive has been implemented and unit tests added. No composite orchestration result or end-to-end TSA validation is claimed yet.
 
 ## Conclusion
 
@@ -147,4 +147,4 @@ GILTS-CPIE-020-ARCHIVE-COMMITMENT-v1 || 0x00 || canonical_core_manifest_transcri
 
 The timestamp token is generated only after this commitment exists. A detached witness attachment must independently authenticate the same commitment and identity/purpose scope. An outer package index may hash detached attachments for transport integrity, but it is not part of the timestamped core commitment. Under this profile, CPIE-020 rejects core archives containing CPIE-018 optional timestamp-token or witness-bundle roles.
 
-This correction supersedes the earlier generic reference to an archive manifest that may itself contain optional timestamp and witness artifacts. The implementation must expose a helper for the core-manifest transcript or otherwise reproduce CPIE-018's exact canonical transcript without ambiguity.
+This correction supersedes the earlier generic reference to an archive manifest that may itself contain optional timestamp and witness artifacts. The implementation now exposes `compute_core_archive_commitment` from `gilts_continuity.cpie018` and the package root. It first verifies the archive against the supplied archive-signer trust map, then requires exactly the three core roles and computes SHA-256 over the versioned domain separator, CPIE-018 canonical manifest transcript and exact archive signature bytes. The helper returns a 32-byte digest and rejects untrusted, modified or attachment-bearing archives. Dedicated unit tests were added; CI outcome is pending.
