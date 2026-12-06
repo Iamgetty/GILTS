@@ -79,8 +79,8 @@ def assess_witness_diversity(
             0, 0, 0, 0, 0, "unassessed",
             "Every cryptographically accepted witness requires an enrolled governance trust profile.")
     profiles = [trust_profiles[wid] for wid in base.valid_witnesses]
-    for profile in profiles:
-        if not isinstance(profile, WitnessTrustProfile) or profile.witness_id not in base.valid_witnesses:
+    for wid, profile in zip(base.valid_witnesses, profiles):
+        if not isinstance(profile, WitnessTrustProfile) or profile.witness_id != wid:
             raise ValueError("trust profile identity mismatch")
         values = (profile.organization_id, profile.administration_domain,
                   profile.infrastructure_domain, profile.jurisdiction)
