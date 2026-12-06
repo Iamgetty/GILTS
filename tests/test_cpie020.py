@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from unittest.mock import AsyncMock, patch
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from gilts_continuity.cpie016 import create_evidence_attestation, TrustedEvidenceIssuer
+from gilts_continuity.evidence import create_evidence_attestation, TrustedEvidenceIssuer
 from gilts_continuity.cpie017 import create_key_status_event
 from gilts_continuity.cpie018 import create_evidence_archive
 from gilts_continuity.cpie019 import TimestampValidation
