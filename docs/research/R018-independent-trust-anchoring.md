@@ -6,7 +6,7 @@
 
 ## Abstract
 
-A signed state snapshot can be authentic and still be stale. This paper examines how independent witness attestations and verifier-held checkpoint history can expose rollback and split-view behavior in a continuity system. A prototype reuses the project's Ed25519 witness signatures, requires a configurable quorum of distinct trusted witnesses, detects conflicting observed heads for the same identity and checkpoint size, and compares a proposed checkpoint with a verifier's previously trusted checkpoint. The prototype is not a consensus protocol and does not protect its own remembered state from rollback.
+A signed state snapshot can be authentic and still be stale. This paper examines how independent witness attestations and verifier-held checkpoint history can expose rollback and split-view behavior in a continuity system. A prototype reuses the project's Ed25519 witness signatures, requires a configurable quorum of distinct trusted witnesses, detects conflicting heads for the same identity and checkpoint size when each head has at least one valid configured-witness signature, and compares a proposed checkpoint with a verifier's previously trusted checkpoint. The prototype is not a consensus protocol and does not protect its own remembered state from rollback.
 
 ## 1. Research question
 
@@ -48,7 +48,7 @@ src/gilts_continuity/anchoring.py composes existing witness attestation and conf
 
 ## 7. Expected security properties
 
-The prototype can reject an insufficient witness quorum, attestations signed by unknown keys, conflicting observed heads for the same identity and size, checkpoints older than the verifier's trusted floor, same-size head changes, and forward checkpoints whose chain extension has not been verified.
+The prototype can reject an insufficient witness quorum, attestations signed by unknown keys, conflicting heads for the same identity and size supported by valid configured-witness signatures, checkpoints older than the verifier's trusted floor, same-size head changes, and forward checkpoints whose chain extension has not been verified.
 
 It can accept an unchanged checkpoint or a forward checkpoint with a valid quorum and caller-confirmed chain extension.
 
