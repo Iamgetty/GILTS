@@ -22,7 +22,8 @@ This register is the canonical index. Conversation-derived drafts are not peer-r
 | R016 | Zero-Knowledge Predicate Proofs for Privacy-Preserving Identity | Research draft; synthetic AnonCreds v1 predicate proof integration; 80-test CI milestone; production review pending |
 | R017 | Durable Replay Prevention and Credential Status Freshness | Research/protocol draft; SQLite persistence prototype; 88-test CI milestone; rollback resistance and revocation integration not implemented |
 | R018 | Independent Trust Anchoring and Rollback Detection | CPIE-008 protocol and witnessed-checkpoint prototype; 99-test repository CI passed; no consensus or rollback-resistant verifier storage |
-| R019 | Merkle-Based Continuity Reconstruction | CPIE-009 RFC 9162-style consistency proof implementation and synthetic tests added; CI validation pending |
+| R019 | Merkle-Based Continuity Reconstruction | CPIE-009 RFC 9162-style consistency proof implementation; CI passed on commit 3491a5f |
+| R020 | Cryptographically Verified Checkpoint Advancement | CPIE-010 proof-gated CPIE-008/CPIE-009 integration; synthetic tests added; CI validation pending |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
