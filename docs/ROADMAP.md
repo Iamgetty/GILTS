@@ -8,7 +8,7 @@
 - [x] R013 CPIE-003 recovery research and protocol drafts.
 - [x] R014 CPIE-004 partial evidence reconstruction research and protocol drafts.
 - [x] R015 CPIE-005 privacy-preserving continuity research and protocol drafts.
-- [x] R016 CPIE-006 zero-knowledge predicate research and protocol draft.
+- [x] R016 CPIE-006 zero-knowledge predicate research and protocol draft.\n- [x] R017 durable replay prevention and credential-status freshness research draft.
 - [ ] Expand papers with primary-source literature and formal citations.
 - [ ] Complete jurisdiction-aware patent landscape.
 
@@ -24,7 +24,7 @@
 - [x] CPIE-004 signed evidence fragments, category quorums, missing-evidence reporting, dissent and conflict detection; 42-test CI passed.
 - [x] CPIE-005 context-scoped references, salted claim commitments, selective openings and verifier-bound holder proofs; 57-test CI passed.
 - [x] CPIE-006 backend-neutral predicate request contract plus synthetic AnonCreds v1 predicate proof generation, verification, false-predicate rejection and verifier-context challenge binding; CI passed 80 tests, including atomic in-memory nonce replay rejection.
-- [ ] Persist checkpoint guard, nonce registry, recovery epoch, issuer revocation and witness state securely with rollback-resistant semantics.
+- [x] Add file-backed SQLite nonce registry with cross-connection transactional consumption and restart persistence; rollback resistance explicitly not claimed.\n- [ ] Persist checkpoint guard, recovery epoch, issuer revocation and witness state with independently anchored rollback-resistant semantics.\n- [ ] Integrate AnonCreds revocation registries, status lists and non-revocation proofs; enforce authenticated status freshness.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [ ] Add authenticated witness gossip and split-view experiments.
 - [ ] Benchmark rotation, recovery and evidence reconstruction.
