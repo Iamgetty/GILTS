@@ -33,7 +33,7 @@
 - [ ] Integrate AnonCreds revocation registries, status lists and non-revocation proofs; enforce authenticated status freshness.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [x] Integrate CPIE-009 consistency verification into signed CPIE-008 checkpoint advancement through CPIE-010.
-- [ ] Add authenticated witness gossip and split-view experiments.
+- [x] CPIE-013 authenticated cross-domain witness observations, fresh challenge binding, same-size split-view detection and Merkle-proof-gated history extension; synthetic CI pending.\n- [ ] Add peer discovery, anti-eclipse analysis and partition-healing simulations.
 - [x] CPIE-012 external witness-floor prototype and challenge-bound quorum comparison; 146-test CI passed. [ ] Production rollback resistance still requires independently protected witness state and recovery.
 - [ ] Benchmark rotation, recovery and evidence reconstruction.
 
