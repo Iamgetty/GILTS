@@ -120,15 +120,16 @@ No experiment may claim production security from unit tests alone.
 
 ## 10. Initial experimental results
 
-The repository's GitHub Actions run for the first native integration reported **73 tests passed**. The two backend integration tests established that:
+The repository's latest GitHub Actions run for the native integration reported **74 tests passed**. The two backend integration tests established that:
 
 - a synthetic holder credential with age 25 can produce a genuine AnonCreds predicate presentation for `age_years >= 18`;
+- the boundary case age 18 satisfies `age_years >= 18`;
 - the verifier accepts the valid presentation;
 - the presentation's requested-proof structure contains the predicate referent without revealing any requested attributes;
 - a false predicate (`age_years >= 18` for a synthetic age of 16) cannot be presented;
 - reusing the presentation against a request bound to a different verifier context does not verify.
 
-These tests are synthetic and run issuer, holder and verifier roles in one process. They are not a distributed deployment, an independent audit or a formal security proof. The challenge-binding refinement also passed GitHub Actions run 47648174721 against code commit a6d0f56c88bcc6cfdadf3c21de0a901f7680c6ff (73 tests total). Subsequent changes to the research register and roadmap were documentation-only.
+These tests are synthetic and run issuer, holder and verifier roles in one process. They are not a distributed deployment, an independent audit or a formal security proof. The challenge-binding and equality-boundary refinements passed GitHub Actions run 47648283549 against code commit 12b578804ddc2610ca8367eacf47adeb72a3886f (74 tests total).
 
 ## 11. Limitations and open questions
 
