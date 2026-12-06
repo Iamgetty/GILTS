@@ -40,6 +40,12 @@ class WitnessedCheckpointTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertEqual(result.status, "split_view_detected")
 
+    def test_untrusted_conflicting_head_does_not_trigger_split_view(self):
+        forged = create_witness_attestation("GILTS-SYNTHETIC-1", 10, "head-b", "unknown", Ed25519PrivateKey.generate())
+        result = self.verify(self.attest() + [forged])
+        self.assertTrue(result.accepted)
+        self.assertEqual(result.status, "advanced")
+
     def test_stale_checkpoint_rejected_even_with_quorum(self):
         result = self.verify(self.attest(size=8), checkpoint_size=8, previous_size=9)
         self.assertFalse(result.accepted)
