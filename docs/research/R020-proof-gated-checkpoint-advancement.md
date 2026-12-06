@@ -1,6 +1,6 @@
 # R020 — Cryptographically Verified Checkpoint Advancement
 
-**Status:** CPIE-010 research paper and synthetic reference implementation. CI validation pending.
+**Status:** CPIE-010 research paper and synthetic reference implementation. Repository CI passed 116 tests in 17.563 seconds.
 
 ## Abstract
 
@@ -47,7 +47,7 @@ The current implementation does not yet define canonical event bytes, signed pub
 - [x] Reject missing, malformed or tampered consistency paths.
 - [x] Reject mismatched old and new roots.
 - [x] Preserve stale and unchanged checkpoint behavior.
-- [ ] CI passes on the branch.
+- [x] CI passes on the branch: 116 tests passed in 17.563 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47651570711).
 - [ ] Independent cross-implementation tests against an RFC 9162 implementation.
 - [ ] Specify canonical event serialization and authenticated tree-head envelopes.
 
