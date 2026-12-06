@@ -40,7 +40,7 @@ class CPIE025Tests(unittest.TestCase):
     def test_shared_path_dependency_is_reported(self):
         items = [self.make("o0", "ingress-a", ("as-a", "ix-shared", "as-x")),
                  self.make("o1", "ingress-b", ("as-b", "ix-shared", "as-y"))]
-        result = self.assess(items)
+        result = self.assess(items, NetworkPathPolicy(maximum_shared_domains_per_pair=0))
         self.assertFalse(result.accepted)
         self.assertEqual(result.status, "shared_path_dependency_detected")
         self.assertEqual(result.maximum_pairwise_shared_domains, 1)
