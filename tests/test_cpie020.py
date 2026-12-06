@@ -184,7 +184,8 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
             witness_challenge="fresh-challenge", witness_now=self.signing_time + 1,
             archive_inclusion_proof=inclusion)
         self.assertEqual(report.aggregate_status, "valid")
-        self.assertEqual(report.components[-1].status, "witness_quorum_verified")
+        self.assertEqual(report.components[-2].status, "witness_quorum_verified")
+        self.assertEqual(report.components[-1].status, "archive_inclusion_verified")
 
     async def test_required_witness_quorum_without_inclusion_fails_closed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
