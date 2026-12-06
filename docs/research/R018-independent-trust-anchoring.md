@@ -2,7 +2,7 @@
 
 **Research ID:** R018  
 **Protocol:** CPIE-008  
-**Status:** Prototype implementation and synthetic tests; not independently reviewed.
+**Status:** Prototype implementation; 98-test repository CI passed, including CPIE-008 synthetic cases; not independently reviewed.
 
 ## Abstract
 
@@ -62,7 +62,11 @@ It can accept an unchanged checkpoint or a forward checkpoint with a valid quoru
 - Witnesses may sign statements without independently validating the underlying history unless their operating policy requires it.
 - No production deployment or independent cryptographic review has occurred.
 
-## 9. Future experiments
+## 9. Measured validation
+
+GitHub Actions run https://github.com/Iamgetty/GILTS/actions/runs/47649281612 completed successfully. The repository suite ran 98 tests in 11.787 seconds. CPIE-008 tests covered quorum acceptance, insufficient quorum, unknown witness rejection, authenticated split-view detection, ignoring unauthenticated conflicting evidence, stale checkpoint rejection, same-size fork rejection, chain-extension gating and unchanged checkpoint acceptance. These are synthetic unit tests, not an independent security assessment.
+
+## 10. Future experiments
 
 1. Build a separately administered witness service with durable monotonic state.
 2. Add gossip between witness services and test split-view convergence.
@@ -70,6 +74,6 @@ It can accept an unchanged checkpoint or a forward checkpoint with a valid quoru
 4. Compare checkpoint monitoring with RFC 9162 consistency proofs and established transparency-log monitors.
 5. Evaluate privacy-preserving witness identifiers and retention policy.
 
-## 10. Conclusion
+## 11. Conclusion
 
 CPIE-008 turns the rollback problem into an explicit multi-party trust question. A signed checkpoint is not enough; freshness depends on independent observation and a verifier-held trust floor. The prototype demonstrates decision logic, not a complete distributed trust infrastructure.
