@@ -18,6 +18,7 @@ from .cpie019 import validate_rfc3161_timestamp
 from .evidence import EvidenceAttestation, TrustedEvidenceIssuer, verify_evidence_attestation
 from .cpie021 import ArchiveWitnessAttestation, verify_archive_witness_bundle
 from .cpie022 import ArchiveInclusionProof, verify_archive_inclusion_proof
+from .cpie023 import verify_reconciled_witness_bundle
 
 
 _ATTESTATION_FIELDS = {
@@ -173,6 +174,7 @@ async def validate_composite_evidence(
     witness_challenge: str | None = None,
     witness_now: int | None = None,
     archive_inclusion_proof: ArchiveInclusionProof | None = None,
+    witness_consistency_proofs: Mapping[tuple[int, str, int, str], Sequence[str]] | None = None,
 ) -> CompositeValidationReport:
     """Validate core archive, detached timestamp, issuer claim and historical key state.
 
@@ -303,14 +305,30 @@ async def validate_composite_evidence(
                 "Witness attestations were supplied without the complete trust and freshness context."))
             return _report(policy, archive, commitment, "valid_with_optional_gaps", components, signing_time,
                 "Core checks passed; optional witness inputs could not be evaluated.")
-        decision = verify_archive_witness_bundle(
-            witness_attestations, trusted_witnesses, trusted_publishers,
+        witness_args = dict(
+            attestations=witness_attestations,
+            trusted_witnesses=trusted_witnesses,
+            trusted_publishers=trusted_publishers,
             expected_identity_ref=witness_identity_ref,
             expected_purpose_context=expected_context,
             expected_archive_commitment_sha256=commitment.hex(),
-            expected_challenge=witness_challenge, now=witness_now,
+            expected_challenge=witness_challenge,
+            now=witness_now,
             required_quorum=policy.required_witness_quorum,
         )
+        if witness_consistency_proofs is None:
+            decision = verify_archive_witness_bundle(
+                witness_attestations, trusted_witnesses, trusted_publishers,
+                expected_identity_ref=witness_identity_ref,
+                expected_purpose_context=expected_context,
+                expected_archive_commitment_sha256=commitment.hex(),
+                expected_challenge=witness_challenge, now=witness_now,
+                required_quorum=policy.required_witness_quorum,
+            )
+        else:
+            decision = verify_reconciled_witness_bundle(
+                **witness_args, consistency_proofs=witness_consistency_proofs,
+            )
         components.append(ComponentResult("witness", decision.status, decision.explanation))
         if not decision.accepted:
             aggregate = "witness_unconfirmed" if policy.require_witness else "valid_with_optional_gaps"
