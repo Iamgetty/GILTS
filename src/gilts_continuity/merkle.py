@@ -118,3 +118,62 @@ def verify_consistency(
         return sn == 0 and fr == first_hash and sr == second_hash
     except (TypeError, ValueError):
         return False
+
+def _inclusion_path(index: int, hashes: Sequence[bytes]) -> list[bytes]:
+    n = len(hashes)
+    if n == 1:
+        return []
+    k = _largest_power_of_two_less_than(n)
+    if index < k:
+        return _inclusion_path(index, hashes[:k]) + [_mth_hashes(hashes[k:])]
+    return _inclusion_path(index - k, hashes[k:]) + [_mth_hashes(hashes[:k])]
+
+
+def inclusion_proof(leaf_index: int, leaves: Sequence[bytes]) -> tuple[str, ...]:
+    """Generate an RFC 9162 Merkle inclusion path for one leaf."""
+    if isinstance(leaf_index, bool) or not isinstance(leaf_index, int):
+        raise TypeError("leaf_index must be an integer")
+    if not leaves or leaf_index < 0 or leaf_index >= len(leaves):
+        raise ValueError("leaf_index must identify a leaf in a non-empty tree")
+    hashes = [leaf_hash(item) for item in leaves]
+    return tuple(value.hex() for value in _inclusion_path(leaf_index, hashes))
+
+
+def verify_inclusion(
+    leaf: bytes,
+    leaf_index: int,
+    tree_size: int,
+    proof: Sequence[str],
+    expected_root: str,
+) -> bool:
+    """Verify an RFC 9162 Merkle inclusion path against an advertised root."""
+    if (
+        not isinstance(leaf, bytes)
+        or isinstance(leaf_index, bool) or not isinstance(leaf_index, int)
+        or isinstance(tree_size, bool) or not isinstance(tree_size, int)
+        or tree_size < 1 or leaf_index < 0 or leaf_index >= tree_size
+    ):
+        return False
+    try:
+        root = bytes.fromhex(expected_root)
+        path = [bytes.fromhex(item) for item in proof]
+        if len(root) != 32 or any(len(item) != 32 for item in path):
+            return False
+        fn, sn = leaf_index, tree_size - 1
+        calculated = leaf_hash(leaf)
+        for item in path:
+            if sn == 0:
+                return False
+            if (fn & 1) or fn == sn:
+                calculated = node_hash(item, calculated)
+                if not (fn & 1):
+                    while not (fn & 1) and fn != 0:
+                        fn >>= 1
+                        sn >>= 1
+            else:
+                calculated = node_hash(calculated, item)
+            fn >>= 1
+            sn >>= 1
+        return sn == 0 and calculated == root
+    except (TypeError, ValueError):
+        return False
