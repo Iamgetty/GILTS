@@ -1,6 +1,6 @@
 # CPIE-022 — Archive Commitment Inclusion Proofs
 
-**Status:** Synthetic implementation integrated into CPIE-020; 258-test repository CI passed; independent review pending  
+**Status:** CPIE-022 inclusion verified in a genuine-timestamp CPIE-020 full-chain test; 259-test repository CI passed; independent review pending  
 **Research paper:** R032  
 **Protocol version:** 1 (prototype)
 
@@ -54,3 +54,8 @@ Synthetic tests cover valid inclusion, wrong commitment, wrong tree size, wrong 
 - GILTS CPIE-009: Merkle hashing and inclusion/consistency proof primitives.
 - GILTS CPIE-020: Composite offline evidence validation.
 - GILTS CPIE-021: Challenge-bound witness attestations.
+
+
+## Full-chain validation
+
+The CPIE-020 integration test generates a genuine OpenSSL RFC 3161 token over the exact precomputed archive commitment, validates the TSA chain and archived CRL, verifies the CPIE-021 witness quorum and then verifies this inclusion proof against the same publisher-authenticated checkpoint. Full repository CI passed 259 tests in 8.857 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47710299449).
