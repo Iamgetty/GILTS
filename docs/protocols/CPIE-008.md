@@ -63,7 +63,7 @@ Witnesses should receive only the minimum checkpoint tuple required by policy. A
 ## 9. Acceptance criteria
 
 - [x] Require a configurable quorum of distinct trusted witness keys.
-- [x] Synthetic CPIE-008 suite passed in GitHub Actions as part of the 98-test repository suite.
+- [x] Synthetic CPIE-008 suite passed in GitHub Actions as part of the 99-test repository suite.
 - [x] Reject untrusted witness signatures.
 - [x] Detect conflicting observed heads at the same identity and checkpoint size.
 - [x] Reject checkpoints below the verifier's remembered size.
