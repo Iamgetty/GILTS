@@ -1,7 +1,7 @@
 # R024 — Causal Identity Evidence Graphs Across Network Partitions
 
 **Protocol:** CPIE-014 v0.1
-**Status:** Synthetic reference implementation; CI validation pending.
+**Status:** Synthetic reference implementation; full repository CI passed 162 tests in 12.499 seconds (run https://github.com/Iamgetty/GILTS/actions/runs/47693762145).
 
 ## Abstract
 
@@ -60,7 +60,7 @@ Payloads are represented by digests in this prototype, but digests of low-entrop
 
 ## Results
 
-Pending full repository CI. Do not interpret synthetic tests as field trials.
+The full repository test suite passed **162 tests in 12.499 seconds** in GitHub Actions run https://github.com/Iamgetty/GILTS/actions/runs/47693762145. CPIE-014 tests cover partition reconnection, concurrent updates, same-domain forks, missing parents, linear history, duplicate delivery, foreign identity rejection and empty-evidence handling. These are synthetic software tests, not field trials.
 
 ## Conclusion
 
