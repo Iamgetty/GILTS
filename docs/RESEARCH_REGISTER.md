@@ -19,7 +19,7 @@ This register is the canonical index. Conversation-derived drafts are not peer-r
 | R013 | Identity Recovery Without the Original Private Key | CPIE-003 draft; synthetic threshold-recovery primitives; 30-test CI passed |
 | R014 | Reconstruction from Partial Authenticated Evidence | CPIE-004 draft; synthetic evidence-reconstruction engine; 42-test CI passed |
 | R015 | Privacy-Preserving Identity Continuity and Selective Disclosure | CPIE-005 draft; selective-claim and contextual-reference prototype; 57-test CI passed |
-| R016 | Zero-Knowledge Predicate Proofs for Privacy-Preserving Identity | Research draft; synthetic AnonCreds v1 predicate proof integration; CI verified below/equal/above threshold behavior and verifier-context binding (74 tests); production review pending |
+| R016 | Zero-Knowledge Predicate Proofs for Privacy-Preserving Identity | Research draft; synthetic AnonCreds v1 predicate proof integration; CI verified below/equal/above threshold behavior, verifier-context binding and atomic in-memory replay guard (80 tests); production review pending |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
