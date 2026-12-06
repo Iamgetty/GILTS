@@ -1,6 +1,6 @@
 # CPIE-010 — Proof-Gated Witnessed Checkpoint Advancement
 
-**Status:** Research protocol v0.1; synthetic implementation; CI validation pending.
+**Status:** Research protocol v0.1; synthetic implementation; 116-test repository CI passed.
 
 ## Purpose
 
