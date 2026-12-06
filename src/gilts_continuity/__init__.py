@@ -12,6 +12,10 @@ from .recovery import (
     create_recovery_approval, create_recovery_certificate,
     verify_recovery_certificate,
 )
+from .reconstruction import (
+    EvidenceFragment, ReconstructedClaim, ReconstructionReport,
+    digest_claim, create_evidence_fragment, reconstruct_evidence,
+)
 
 __all__ = [
     "ContinuityChain", "TransitionRecord", "VerificationResult",
@@ -24,4 +28,6 @@ __all__ = [
     "RecoveryApproval", "RecoveryCertificate", "public_key_fingerprint",
     "create_recovery_approval", "create_recovery_certificate",
     "verify_recovery_certificate",
+    "EvidenceFragment", "ReconstructedClaim", "ReconstructionReport",
+    "digest_claim", "create_evidence_fragment", "reconstruct_evidence",
 ]
