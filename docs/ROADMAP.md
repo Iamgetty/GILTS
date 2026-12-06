@@ -16,8 +16,8 @@
 - [x] Signed checkpoints and local stale/fork guard.
 - [x] Dual-signed key rotation.
 - [x] Witness attestations, distinct-witness quorum and observed fork reporting.
-- [x] CPIE-002 implementation CI passed on its implementation commit.
-- [x] CPIE-003 threshold recovery primitives and unit tests authored; CI pending.
+- [x] CPIE-002 implementation CI passed.
+- [x] CPIE-003 threshold recovery implementation; all 30 unit tests passed in GitHub Actions.
 - [ ] Persist guard, recovery epoch and witness state securely.
 - [ ] Define lost-key versus compromised-key adjudication.
 - [ ] Add authenticated witness gossip and split-view experiments.
