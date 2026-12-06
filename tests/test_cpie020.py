@@ -14,6 +14,8 @@ from gilts_continuity.cpie020 import (
 )
 from gilts_continuity.cpie018 import compute_core_archive_commitment
 from gilts_continuity.cpie021 import create_archive_witness_attestation
+from gilts_continuity.cpie022 import archive_commitment_leaf, create_archive_inclusion_proof
+from gilts_continuity.merkle import tree_hash
 from gilts_continuity.tree_head import create_signed_tree_head
 
 
@@ -161,9 +163,12 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
         witness_keys = {name: Ed25519PrivateKey.generate() for name in ("w0", "w1")}
         witness_trust = {name: key.public_key().public_bytes_raw() for name, key in witness_keys.items()}
         commitment = compute_core_archive_commitment(self.archive, self.archive_trust).hex()
+        leaves = [b"prior-event", archive_commitment_leaf(commitment), b"later-event"]
         head = create_signed_tree_head(
-            identity_ref="identity-001", tree_size=7, root_digest="cd" * 32,
+            identity_ref="identity-001", tree_size=len(leaves), root_digest=tree_hash(leaves),
             timestamp=self.signing_time, key_id="publisher", private_key=publisher)
+        inclusion = create_archive_inclusion_proof(
+            commitment_sha256=commitment, leaf_index=1, tree_leaves=leaves)
         attestations = [
             create_archive_witness_attestation(
                 identity_ref="identity-001", purpose_context=self.context,
@@ -176,9 +181,37 @@ class CPIE020Tests(unittest.IsolatedAsyncioTestCase):
             policy=CompositePolicy("policy-v1", require_witness=True, required_witness_quorum=2),
             witness_attestations=attestations, trusted_witnesses=witness_trust,
             trusted_publishers=publisher_trust, witness_identity_ref="identity-001",
-            witness_challenge="fresh-challenge", witness_now=self.signing_time + 1)
+            witness_challenge="fresh-challenge", witness_now=self.signing_time + 1,
+            archive_inclusion_proof=inclusion)
         self.assertEqual(report.aggregate_status, "valid")
         self.assertEqual(report.components[-1].status, "witness_quorum_verified")
+
+    async def test_required_witness_quorum_without_inclusion_fails_closed(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        publisher = Ed25519PrivateKey.generate()
+        publisher_trust = {"publisher": publisher.public_key().public_bytes_raw()}
+        witness_keys = {name: Ed25519PrivateKey.generate() for name in ("w0", "w1")}
+        witness_trust = {name: key.public_key().public_bytes_raw() for name, key in witness_keys.items()}
+        commitment = compute_core_archive_commitment(self.archive, self.archive_trust).hex()
+        leaves = [b"before", archive_commitment_leaf(commitment), b"after"]
+        head = create_signed_tree_head(
+            identity_ref="identity-001", tree_size=len(leaves), root_digest=tree_hash(leaves),
+            timestamp=self.signing_time, key_id="publisher", private_key=publisher)
+        attestations = [
+            create_archive_witness_attestation(
+                identity_ref="identity-001", purpose_context=self.context,
+                archive_commitment_sha256=commitment, challenge="fresh-challenge",
+                issued_at=self.signing_time, expires_at=self.signing_time + 300,
+                witness_id=name, tree_head=head, private_key=key)
+            for name, key in witness_keys.items()
+        ]
+        report, _ = await self.run_valid(
+            policy=CompositePolicy("policy-v1", require_witness=True),
+            witness_attestations=attestations, trusted_witnesses=witness_trust,
+            trusted_publishers=publisher_trust, witness_identity_ref="identity-001",
+            witness_challenge="fresh-challenge", witness_now=self.signing_time + 1)
+        self.assertEqual(report.aggregate_status, "witness_unconfirmed")
+        self.assertEqual(report.components[-1].status, "archive_inclusion_missing")
 
     async def test_required_cpie021_wrong_commitment_fails_closed(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
