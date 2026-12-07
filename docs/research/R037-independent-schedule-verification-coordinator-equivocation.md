@@ -15,7 +15,7 @@ Certificate Transparency provides append-only Merkle logs and consistency proofs
 ## Model
 A schedule commitment is SHA-256 over a domain-separated canonical transcript of the complete CPIE-026 schedule body, including its expected source set, challenge, window and deadline. A coordinator envelope binds schedule ID, coordinator ID, version, predecessor commitment, issue time and schedule commitment. Witness receipts bind the exact schedule ID/version/commitment, an independent verifier challenge, coordinator ID, observation time and witness identity.
 
-The verifier validates coordinator and witness signatures, schedule scope, freshness, witness uniqueness and governance-declared organization/infrastructure diversity. It groups valid envelopes by schedule ID/version. More than one distinct schedule commitment at a version is coordinator equivocation; no schedule is automatically preferred. Successor versions must reference the immediately preceding observed version's commitment when that predecessor is present. A supplied highest version must have fresh matching witness coverage.
+The verifier validates coordinator and witness signatures, schedule scope, freshness, witness uniqueness and governance-declared organization/infrastructure diversity. It groups valid envelopes by schedule ID/version. More than one distinct schedule commitment at a version is coordinator equivocation; no schedule is automatically preferred. Successor versions must reference the immediately preceding observed version's commitment when that predecessor is present. A supplied highest version must have fresh matching witness coverage. The verifier distinguishes no receipts for the latest version from supplied-but-invalid receipts, and rejects missing predecessor versions and witness receipts timestamped before envelope issuance.
 
 ## Hypotheses
 1. Independent witness receipts make schedule publication externally observable.
@@ -31,7 +31,7 @@ Coordinator may equivocate, omit sources, replay old schedules or present stale 
 - tests/test_cpie027.py
 - docs/protocols/CPIE-027.md
 
-Thirteen deterministic tests cover consistent publication, same-version different source lists, signature variation with same content, predecessor mismatch, valid extension, latest-version witness coverage, challenge replay, duplicate witness identity, receipt tampering, profile mismatch, organization concentration, invalid envelope and empty evidence.
+Fifteen deterministic tests cover consistent publication, same-version different source lists, signature variation with same content, predecessor mismatch, valid extension, latest-version witness coverage, challenge replay, duplicate witness identity, receipt tampering, profile mismatch, organization concentration, invalid envelope and empty evidence.
 
 ## Results
 The prototype detects a coordinator-signed same-version schedule fork if both variants are presented. It validates a version chain only across versions actually supplied. It requires a fresh witness quorum for the highest supplied version. Results are synthetic unit tests, not an experiment with independent organizations or a deployed transparency service.
