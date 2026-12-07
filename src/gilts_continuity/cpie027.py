@@ -9,6 +9,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from .cpie026 import ObservationSchedule, verify_observation_schedule
 
 _SCHEDULE_DOMAIN=b"GILTS-CPIE-027-SCHEDULE-COMMITMENT-v1\\x00"
+_ENVELOPE_DOMAIN=b"GILTS-CPIE-027-ENVELOPE-SIGNATURE-v1\\x00"
 _WITNESS_DOMAIN=b"GILTS-CPIE-027-WITNESS-RECEIPT-v1\\x00"
 
 @dataclass(frozen=True)
@@ -79,7 +80,7 @@ def create_schedule_envelope(*,schedule:ObservationSchedule,coordinator_id:str,v
         except ValueError: raise ValueError("successor version requires predecessor SHA-256 commitment")
     if not isinstance(private_key,Ed25519PrivateKey): raise TypeError("expected Ed25519 private key")
     provisional=ScheduleEnvelope(schedule,coordinator_id,version,previous_commitment_sha256,issued_at,"")
-    sig=private_key.sign(_canonical(_SCHEDULE_DOMAIN,_envelope_body(provisional))).hex()
+    sig=private_key.sign(_canonical(_ENVELOPE_DOMAIN,_envelope_body(provisional))).hex()
     return ScheduleEnvelope(schedule,coordinator_id,version,previous_commitment_sha256,issued_at,sig)
 def _verify(pub,sig,transcript):
     try: Ed25519PublicKey.from_public_bytes(pub).verify(bytes.fromhex(sig),transcript); return True
@@ -108,7 +109,7 @@ def verify_schedule_envelope(envelope:ScheduleEnvelope,coordinator_keys:Mapping[
         if envelope.version>1 and len(bytes.fromhex(envelope.previous_commitment_sha256 or ""))!=32: return False
         key=coordinator_keys.get(envelope.schedule.coordinator_key_id)
         return key is not None and _verify(key,envelope.envelope_signature_hex,
-            _canonical(_SCHEDULE_DOMAIN,_envelope_body(envelope)))
+            _canonical(_ENVELOPE_DOMAIN,_envelope_body(envelope)))
     except (AttributeError,KeyError,TypeError,ValueError): return False
 def verify_schedule_witness_receipt(receipt:ScheduleWitnessReceipt,envelope:ScheduleEnvelope,
     witness_keys:Mapping[tuple[str,str],bytes],*,now:int,maximum_age_seconds:int)->bool:
@@ -148,7 +149,7 @@ def assess_schedule_history(envelopes:Sequence[ScheduleEnvelope],receipts:Sequen
             if e.previous_commitment_sha256!=schedule_commitment(ordered[version-1].schedule):
                 return ScheduleDecision(False,"schedule_history_fork",sid,versions,(),(),(),
                     "Successor does not reference the immediately preceding supplied version.")
-    unique={}; rejected=[]
+    unique={}; duplicate=set(); rejected=[]
     for r in receipts:
         if r.challenge!=challenge or r.schedule_id!=sid:
             rejected.append(r.witness_id); continue
@@ -156,21 +157,25 @@ def assess_schedule_history(envelopes:Sequence[ScheduleEnvelope],receipts:Sequen
         if env is None or not verify_schedule_witness_receipt(r,env,witness_keys,now=now,
             maximum_age_seconds=maximum_age_seconds):
             rejected.append(r.witness_id); continue
-        if r.witness_id in unique:
-            rejected.append(r.witness_id); unique.pop(r.witness_id,None); continue
-        unique[r.witness_id]=r
+        receipt_key=(r.version,r.witness_id)
+        if receipt_key in duplicate: rejected.append(r.witness_id); continue
+        if receipt_key in unique:
+            rejected.append(r.witness_id); unique.pop(receipt_key,None); duplicate.add(receipt_key); continue
+        unique[receipt_key]=r
+    latest=max(versions)
+    latest_receipts={wid:r for (version,wid),r in unique.items() if version==latest}
     profiles=[]
-    for wid in unique:
+    for wid in latest_receipts:
         p=witness_profiles.get(wid)
         if p is None or p.witness_id!=wid:
             return ScheduleDecision(False,"missing_or_invalid_witness_profile",sid,versions,(),
-                tuple(sorted(unique)),tuple(sorted(rejected)),"Witness profile missing or identity mismatch.")
+                tuple(sorted(latest_receipts)),tuple(sorted(rejected)),"Witness profile missing or identity mismatch.")
         profiles.append(p)
     orgs={p.organization_domain for p in profiles}; infra={p.infrastructure_domain for p in profiles}
-    if (len(unique)<policy.minimum_witnesses or len(orgs)<policy.minimum_organizations or
+    if (len(latest_receipts)<policy.minimum_witnesses or len(orgs)<policy.minimum_organizations or
         len(infra)<policy.minimum_infrastructure_domains):
         return ScheduleDecision(False,"insufficient_witness_diversity",sid,versions,(),
-            tuple(sorted(unique)),tuple(sorted(rejected)),"Witness count or declared domain diversity below policy.")
+            tuple(sorted(latest_receipts)),tuple(sorted(rejected)),"Witness count or declared domain diversity below policy.")
     if policy.maximum_per_organization is not None:
         counts={}
         for p in profiles: counts[p.organization_domain]=counts.get(p.organization_domain,0)+1
