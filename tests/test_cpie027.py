@@ -16,7 +16,7 @@ class CPIE027Tests(unittest.TestCase):
    previous_commitment_sha256=None,issued_at=100,private_key=self.ck)
  def receipt(self,w,e=None,challenge="gossip-nonce"):
   e=e or self.e1
-  return create_schedule_witness_receipt(envelope=e,challenge=challenge,observed_at=120,
+  return create_schedule_witness_receipt(envelope=e,challenge=challenge,observed_at=max(120,e.issued_at),
    witness_id=w,signer_key_id="wk",private_key=self.wkeys[w])
  def assess(self,envs,rs,now=130):
   return assess_schedule_history(envs,rs,self.coordinator,self.wpub,self.profiles,
