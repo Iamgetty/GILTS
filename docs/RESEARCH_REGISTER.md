@@ -41,7 +41,7 @@ This register is the canonical index for R001–R037. Conversation-derived draft
 
 | R036 | Adversarial Network Visibility and Evidence Completeness | CPIE-026 signed observation schedules and challenge-bound source receipts; distinguishes awaiting/missing evidence, source-reported no-event, source-unavailable and late receipts; 11 synthetic tests; full repository CI passed 291 tests in 9.403 seconds (run 47712669582); synthetic only |
 
-| R037 | Independent Schedule Verification and Coordinator Equivocation Detection | CPIE-027 signed schedule envelopes, version/predecessor commitments and challenge-bound witness receipts; 13 synthetic tests; CI pending |
+| R037 | Independent Schedule Verification and Coordinator Equivocation Detection | CPIE-027 signed schedule envelopes, version/predecessor commitments and challenge-bound witness receipts; 15 synthetic tests; latest CI pending |
 
 ## Required paper structure
 Abstract; research question; definitions; related work; hypotheses; assumptions; proposed model; methodology; experiment design; security/privacy analysis; limitations; measured results; discussion; conclusion; open questions; references.
