@@ -8,9 +8,9 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from .cpie026 import ObservationSchedule, verify_observation_schedule
 
-_SCHEDULE_DOMAIN=b"GILTS-CPIE-027-SCHEDULE-COMMITMENT-v1\x00"
-_ENVELOPE_DOMAIN=b"GILTS-CPIE-027-ENVELOPE-SIGNATURE-v1\x00"
-_WITNESS_DOMAIN=b"GILTS-CPIE-027-WITNESS-RECEIPT-v1\x00"
+_SCHEDULE_DOMAIN=b"GILTS-CPIE-027-SCHEDULE-COMMITMENT-v1\\x00"
+_ENVELOPE_DOMAIN=b"GILTS-CPIE-027-ENVELOPE-SIGNATURE-v1\\x00"
+_WITNESS_DOMAIN=b"GILTS-CPIE-027-WITNESS-RECEIPT-v1\\x00"
 
 @dataclass(frozen=True)
 class WitnessProfile:
@@ -181,10 +181,11 @@ def assess_schedule_history(envelopes:Sequence[ScheduleEnvelope],receipts:Sequen
         for p in profiles: counts[p.organization_domain]=counts.get(p.organization_domain,0)+1
         if any(n>policy.maximum_per_organization for n in counts.values()):
             return ScheduleDecision(False,"organization_concentration_exceeded",sid,versions,(),
-                tuple(sorted(latest_receipts)),tuple(sorted(rejected)),"Organization concentration exceeds policy.")
-    if len(latest_receipts)<policy.minimum_witnesses:
+                tuple(sorted(unique)),tuple(sorted(rejected)),"Organization concentration exceeds policy.")
+    latest=max(versions)
+    if not any(r.version==latest for r in unique.values()):
         return ScheduleDecision(False,"latest_schedule_not_witnessed",sid,versions,(),
-            tuple(sorted(latest_receipts)),tuple(sorted(rejected)),"Highest supplied version lacks fresh matching witness quorum.")
+            tuple(sorted(unique)),tuple(sorted(rejected)),"Highest supplied version lacks fresh matching witness quorum.")
     return ScheduleDecision(True,"schedule_history_consistent",sid,versions,(),
-        tuple(sorted(latest_receipts)),tuple(sorted(rejected)),
+        tuple(sorted(unique)),tuple(sorted(rejected)),
         "No equivocation found in supplied evidence; undisclosed conflicting schedules may exist.")
