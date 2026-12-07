@@ -39,6 +39,11 @@ class CPIE027Tests(unittest.TestCase):
   e2=create_schedule_envelope(schedule=self.base,coordinator_id="coord",version=2,
    previous_commitment_sha256="ff"*32,issued_at=125,private_key=self.ck)
   self.assertEqual(self.assess([self.e1,e2],self.quorum(e2)).status,"schedule_history_fork")
+ def test_missing_predecessor_version_fails_closed(self):
+  e3=create_schedule_envelope(schedule=self.base,coordinator_id="coord",version=3,
+   previous_commitment_sha256="aa"*32,issued_at=125,private_key=self.ck)
+  r=self.assess([self.e1,e3],self.quorum(e3))
+  self.assertEqual(r.status,"schedule_history_incomplete")
  def test_valid_version_extension(self):
   e2=create_schedule_envelope(schedule=self.base,coordinator_id="coord",version=2,
    previous_commitment_sha256=schedule_commitment(self.base),issued_at=125,private_key=self.ck)
@@ -47,6 +52,13 @@ class CPIE027Tests(unittest.TestCase):
   e2=create_schedule_envelope(schedule=self.base,coordinator_id="coord",version=2,
    previous_commitment_sha256=schedule_commitment(self.base),issued_at=125,private_key=self.ck)
   self.assertEqual(self.assess([self.e1,e2],self.quorum(self.e1)).status,"latest_schedule_not_witnessed")
+ def test_receipt_before_envelope_issue_time_rejected(self):
+  e2=create_schedule_envelope(schedule=self.base,coordinator_id="coord",version=2,
+   previous_commitment_sha256=schedule_commitment(self.base),issued_at=125,private_key=self.ck)
+  early=create_schedule_witness_receipt(envelope=e2,challenge="gossip-nonce",observed_at=120,
+   witness_id="w1",signer_key_id="wk",private_key=self.wkeys["w1"])
+  r=self.assess([self.e1,e2],[early,self.receipt("w2",e2)])
+  self.assertEqual(r.status,"insufficient_witness_diversity")
  def test_wrong_challenge_rejected(self):
   r=self.assess([self.e1],[self.receipt("w1",challenge="stale"),self.receipt("w2",challenge="stale")])
   self.assertEqual(r.status,"insufficient_witness_diversity")
