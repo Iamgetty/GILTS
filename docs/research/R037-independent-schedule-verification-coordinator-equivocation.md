@@ -34,7 +34,7 @@ Coordinator may equivocate, omit sources, replay old schedules or present stale 
 Fifteen deterministic tests cover consistent publication, same-version different source lists, signature variation with same content, predecessor mismatch, valid extension, latest-version witness coverage, challenge replay, duplicate witness identity, receipt tampering, profile mismatch, organization concentration, invalid envelope and empty evidence.
 
 ## Results
-The prototype detects a coordinator-signed same-version schedule fork if both variants are presented. It validates a version chain only across versions actually supplied. It requires a fresh witness quorum for the highest supplied version. Results are synthetic unit tests, not an experiment with independent organizations or a deployed transparency service.
+The prototype detects a coordinator-signed same-version schedule fork if both variants are presented. It validates a version chain only across versions actually supplied. It requires a fresh witness quorum for the highest supplied version. The full repository suite passed 306 tests in 13.013 seconds, including 15 CPIE-027 tests (GitHub Actions run 47836630887). Results are synthetic unit tests, not an experiment with independent organizations or a deployed transparency service.
 
 ## Limitations
 - A coordinator can issue a conflicting schedule that never reaches this verifier; absence of a detected fork is not proof no fork exists.
