@@ -168,8 +168,9 @@ def assess_schedule_history(envelopes:Sequence[ScheduleEnvelope],receipts:Sequen
     latest=max(versions)
     latest_receipts={wid:r for (version,wid),r in unique.items() if version==latest}
     if not latest_receipts:
-        return ScheduleDecision(False,"latest_schedule_not_witnessed",sid,versions,(),
-            (),tuple(sorted(rejected)),"Highest supplied version has no fresh matching witness receipt.")
+        status="insufficient_witness_diversity" if any(r.schedule_id==sid and r.version==latest for r in receipts) else "latest_schedule_not_witnessed"
+        return ScheduleDecision(False,status,sid,versions,(),
+            (),tuple(sorted(rejected)),"No valid fresh witness quorum exists for the highest supplied version.")
     profiles=[]
     for wid in latest_receipts:
         p=witness_profiles.get(wid)
