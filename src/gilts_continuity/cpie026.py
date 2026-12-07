@@ -5,8 +5,8 @@ import json
 from collections.abc import Mapping, Sequence
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
-_SD=b"GILTS-CPIE-026-SCHEDULE-v1\\x00"
-_RD=b"GILTS-CPIE-026-RECEIPT-v1\\x00"
+_SD=b"GILTS-CPIE-026-SCHEDULE-v1\x00"
+_RD=b"GILTS-CPIE-026-RECEIPT-v1\x00"
 
 @dataclass(frozen=True)
 class ObservationSchedule:
