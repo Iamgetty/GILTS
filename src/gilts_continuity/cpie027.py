@@ -117,7 +117,7 @@ def verify_schedule_witness_receipt(receipt:ScheduleWitnessReceipt,envelope:Sche
         if (receipt.schedule_id!=envelope.schedule.schedule_id or receipt.version!=envelope.version or
             receipt.commitment_sha256!=_envelope_body(envelope)["schedule_commitment_sha256"] or
             receipt.coordinator_id!=envelope.coordinator_id or not _nonempty(receipt.challenge) or
-            not _valid_time(receipt.observed_at) or receipt.observed_at>now or
+            not _valid_time(receipt.observed_at) or receipt.observed_at<envelope.issued_at or receipt.observed_at>now or
             now-receipt.observed_at>maximum_age_seconds): return False
         key=witness_keys.get((receipt.witness_id,receipt.signer_key_id))
         return key is not None and _verify(key,receipt.signature_hex,_canonical(_WITNESS_DOMAIN,_witness_body(receipt)))
@@ -145,6 +145,9 @@ def assess_schedule_history(envelopes:Sequence[ScheduleEnvelope],receipts:Sequen
                 tuple(sorted(variants)),(),(),"Coordinator signed conflicting schedule contents at the same version; no winner is selected.")
     ordered={v:next(iter(variants.values())) for v,variants in by_version.items()}
     for version,e in ordered.items():
+        if version>1 and version-1 not in ordered:
+            return ScheduleDecision(False,"schedule_history_incomplete",sid,versions,(),(),(),
+                "A version predecessor is absent; the supplied version chain cannot be fully checked.")
         if version>1 and version-1 in ordered:
             if e.previous_commitment_sha256!=schedule_commitment(ordered[version-1].schedule):
                 return ScheduleDecision(False,"schedule_history_fork",sid,versions,(),(),(),
